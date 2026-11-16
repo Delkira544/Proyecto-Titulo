@@ -49,7 +49,9 @@ umbralización multinivel (ADR-0006).
   | Baja, moderada, alta | Dentro de `observedEventA` («Burnt area») |
   | No quemado | Dentro de la zona de trabajo y fuera de `observedEventA` |
 
-  La zona de trabajo y las exclusiones se definen en el ADR-0020.
+  La zona de trabajo y las exclusiones se definen en el ADR-0020. El número de
+  clases de severidad del mapa (que ADR-0006 delegaba en este registro) quedó
+  fijado en 4 por el ADR-0022.
 
 ## Consecuencias
 

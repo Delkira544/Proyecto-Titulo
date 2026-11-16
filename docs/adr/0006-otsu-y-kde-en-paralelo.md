@@ -52,7 +52,9 @@ correspondencia con las clases de la referencia (ADR-0014).
 **Pendientes**
 - Definir cómo se reporta la concordancia entre métodos (por ejemplo, la
   diferencia absoluta entre cortes) y cuál de los dos alimenta la estrategia
-  regional si divergen.
+  regional si divergen. *Actualización 2026-11-16:* la concordancia se reporta
+  como diferencia absoluta por corte y el número de clases quedó fijado en 4
+  (ADR-0022); sigue pendiente qué método alimenta la estrategia regional.
 
 ## Referencias
 

@@ -32,6 +32,7 @@ bibliográfico. La convención se define en el
 | [0019](0019-veredicto-multimodalidad-bic-informativo.md) | Veredicto de multimodalidad por Silverman y dip, con el BIC solo como información | Aceptado | 2026-10-29 |
 | [0020](0020-validacion-binaria-emsr859.md) | Validar en el nivel de superficie quemada con EMSR859 y comparar la severidad sin referencia externa | Aceptado | 2026-10-29 |
 | [0021](0021-crs-unico-epsg32719.md) | Adoptar EPSG:32719 (UTM 19S) como CRS único del proyecto | Aceptado | 2026-10-29 |
+| [0022](0022-clases-y-alcance-calibracion-umbrales.md) | Número de clases y alcance de la calibración de umbrales | Aceptado | 2026-11-16 |
 
 ## Estados
 

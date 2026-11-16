@@ -230,3 +230,5 @@ results/
 .snakemake/
 logs/
 benchmarks/
+
+documento

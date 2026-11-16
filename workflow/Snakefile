@@ -17,7 +17,7 @@ include: "rules/03_escenas.smk"        # GEE: escenas S2 pre/post y nubosidad po
 include: "rules/04_indices.smk"        # GEE: dNBR, RdNBR, BAI, MIRBI por incendio + estrato CONAF
 include: "rules/05_estadistica.smk"    # valores de píxel, estadísticos e histogramas por índice y estrato
 include: "rules/06_multimodalidad.smk"  # Silverman, dip y BIC por índice y estrato; decisión Otsu/KDE vs percentiles
-# include: "rules/07_umbrales.smk"     # Otsu multinivel y KDE
+include: "rules/07_umbrales.smk"       # Otsu multinivel y mínimos KDE por combinación multimodal
 include: "rules/08_validacion.smk"     # evento de validación: zona EMSR859 ∩ Biobío, nubosidad e índices (ADR-0020)
 
 
@@ -34,5 +34,6 @@ rule all:
         f"{RES}/tables/suficiencia_estratos.csv",
         productos_estadistica,
         productos_multimodalidad,
+        productos_umbrales,
         f"{RES}/emsr859_spike_hu041.md",
         f"{INT}/validacion/perimetros_validacion.gpkg",

@@ -61,7 +61,7 @@ def bai(red: NDArray, nir: NDArray, red_ref: float, nir_ref: float) -> Array:
     """BAI = 1 / ((red_ref - rojo)^2 + (nir_ref - nir)^2) (Chuvieco et al., 2002).
 
     Referencias típicas 0,1 y 0,06 (reflectancia del carbón); vienen del config.
-    La fuente aún está [POR VERIFICAR] contra el artículo original.
+    Fuente: Chuvieco et al. (2002), Int. J. Remote Sens. 23(23), 5103-5110.
     """
     red, nir = _f32(red), _f32(nir)
     dist = (red_ref - red) ** 2 + (nir_ref - nir) ** 2
@@ -73,7 +73,7 @@ def bai(red: NDArray, nir: NDArray, red_ref: float, nir_ref: float) -> Array:
 def mirbi(swir1: NDArray, swir2: NDArray, a: float, b: float, c: float) -> Array:
     """MIRBI = a*SWIR2 - b*SWIR1 + c (Trigg & Flasse, 2001).
 
-    Coeficientes 10; 9,8; 2 desde el config. Fuente [POR VERIFICAR] contra el
-    artículo original.
+    Coeficientes 10; 9,8; 2 desde el config. Fuente: Trigg y Flasse (2001),
+    Int. J. Remote Sens. 22(13), 2641-2647.
     """
     return _f32(a * _f32(swir2) - b * _f32(swir1) + c)

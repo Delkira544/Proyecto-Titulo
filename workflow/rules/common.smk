@@ -132,6 +132,14 @@ def productos_multimodalidad(wildcards=None):
     ]
 
 
+def productos_umbrales(wildcards=None):
+    """Tablas finales de la etapa 07."""
+    return [
+        f"{RES}/tables/umbrales_por_incendio.csv",
+        f"{RES}/tables/umbrales_comparacion_metodos.csv",
+    ]
+
+
 def pixeles_por_incendio(wildcards=None):
     """Parquet intermedio de píxeles de cada incendio usable."""
     return [

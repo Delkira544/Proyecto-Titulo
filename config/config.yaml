@@ -50,7 +50,7 @@ fuentes_raw:
     fuente: Copernicus Emergency Management Service, Rapid Mapping (activación EMSR859, productos Grading)
     url: https://mapping.emergency.copernicus.eu/activations/EMSR859/
     version_producto: "GRA: AOI01 v3, AOI02 v2/v3, AOI03 v1, AOI04 v2 (versión por capa en el nombre de archivo)"
-    # fecha_descarga y licencia: [POR VERIFICAR] (los zip de origen tienen fecha 30/01/2026; falta confirmación del usuario)
+    # fecha_descarga y licencia: no registradas (los zip de origen tienen fecha 30/01/2026)
   limites_chile:
     fuente: "[POR VERIFICAR] límites administrativos de Chile (regiones, provincias, comunas)"
 
@@ -69,7 +69,7 @@ seleccion:
 
 calidad:
   # Nubosidad medida DENTRO del perímetro con la banda SCL, no con CLOUDY_PIXEL_PERCENTAGE (que es de toda la escena).
-  scl_clases_malas: [1, 3, 8, 9, 10]   # saturado, sombra de nube, nube media, nube alta, cirro. Se excluye la clase 7 (mezcla píxeles normales). Decisión de diseño; sin fuente académica verificada [POR VERIFICAR]
+  scl_clases_malas: [1, 3, 8, 9, 10]   # saturado, sombra de nube, nube media, nube alta, cirro. Se excluye la clase 7 (mezcla píxeles normales). Decisión de diseño; sin fuente académica
   nubosidad_max_pct: 10            # % máximo de píxeles malos tolerado por perímetro (RF-01, fijado por el usuario)
   cobertura_min_pct: 95            # PROVISORIO: % mínimo del perímetro con dato (SCL clase 0 queda enmascarada en GEE); propuesta sin respaldo
   requiere_pre_y_post: true        # un incendio es usable solo si hay escena válida antes y después
@@ -111,10 +111,10 @@ indices_export:
   # (ADR-0004). NO se aplica de nuevo aquí; solo se registra el baseline de cada escena.
   convencion_nbr: "[-1, 1]"        # NBR sin multiplicar por 1000; dNBR y RdNBR quedan en esa escala (Key & Benson, 2006; Miller & Thode, 2007)
   rdnbr_eps_nbr_pre: 0.001         # PROVISORIO: |NBR_pre| menor que esto da RdNBR sin dato (evita dividir por ~0)
-  bai:                             # BAI = 1 / ((rojo_ref - rojo)^2 + (nir_ref - nir)^2). Fuente: Chuvieco et al. (2002) [POR VERIFICAR contra el artículo original]
+  bai:                             # BAI = 1 / ((rojo_ref - rojo)^2 + (nir_ref - nir)^2). Fuente: Chuvieco et al. (2002), Int. J. Remote Sens. 23(23), 5103-5110, doi:10.1080/01431160210153129
     rojo_ref: 0.1
     nir_ref: 0.06
-  mirbi:                           # MIRBI = a*SWIR2 - b*SWIR1 + c. Fuente: Trigg & Flasse (2001) [POR VERIFICAR contra el artículo original]
+  mirbi:                           # MIRBI = a*SWIR2 - b*SWIR1 + c. Fuente: Trigg y Flasse (2001), Int. J. Remote Sens. 22(13), 2641-2647
     a: 10.0
     b: 9.8
     c: 2.0
@@ -163,8 +163,19 @@ multimodalidad:
   figura_puntos_kde: 512             # puntos de la rejilla de la figura de verificación (solo visualización)
   percentiles_contingencia: [33.3, 66.7]  # PROVISORIO: sin fuente académica (no se halló ninguna que defina severidad por percentiles). El nº de clases depende de ADR-0014 (pendiente)
 umbrales:
+  # Etapa 07: Otsu multinivel y mínimos KDE en paralelo (ADR-0006) sobre las combinaciones
+  # incendio-índice-estrato multimodales de la etapa 06. El pretratamiento (zona y
+  # recorte_percentil) se toma de `multimodalidad` y el mínimo de píxeles de
+  # calidad.minimo_estrato, para que no puedan divergir de la etapa que decidió el método.
   metodos: [otsu_multinivel, kde_minimo]
   estrategias: [internacional, regional, ad_hoc]
+  n_clases: 4            # sin quemar + baja/moderada/alta (Key & Benson, 2006); decisión del usuario 2026-11-16, ADR-0022
+  otsu_nbins: 256        # PROVISORIO: bins del histograma de threshold_multiotsu (valor por defecto de scikit-image); resolución del corte = rango/256, sensibilidad pendiente
+  kde:
+    puntos_rejilla: 512  # PROVISORIO: rejilla de evaluación de la densidad; coherente con figura_puntos_kde
+    factor_h: [0.25, 4.0]  # PROVISORIO: rango multiplicativo sobre el h de Silverman (1986), simétrico en escala log
+    n_factores: 33       # PROVISORIO: pasos geométricos en el rango (paso ≈ 2^(1/4)); sin fuente
+    n_muestra: 20000     # PROVISORIO: submuestra para gaussian_kde (costo O(n·rejilla)); mismo n que multimodalidad.n_muestra
 validacion_emsr859:
   # Evento de validación de enero 2026 con EMSR859 como referencia binaria quemado / no quemado (ADR-0020).
   temporada: "2025_2026"
