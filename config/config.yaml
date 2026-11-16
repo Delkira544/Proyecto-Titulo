@@ -176,6 +176,10 @@ umbrales:
     factor_h: [0.25, 4.0]  # PROVISORIO: rango multiplicativo sobre el h de Silverman (1986), simétrico en escala log
     n_factores: 33       # PROVISORIO: pasos geométricos en el rango (paso ≈ 2^(1/4)); sin fuente
     n_muestra: 20000     # PROVISORIO: submuestra para gaussian_kde (costo O(n·rejilla)); mismo n que multimodalidad.n_muestra
+regional:
+  # Etapa 09 (HU-02.2): umbral regional = mediana entre incendios del umbral de cada combinación; estabilidad por CV.
+  cv_maximo: 0.20          # PROVISORIO: criterio de estabilidad CV <= 0,20 fijado en el requisito de HU-02.2; sin fuente académica verificada
+  minimo_incendios: 3      # PROVISORIO: mínimo de incendios con umbral para calcular IQR, CV y LOO (con menos queda «insuficiente»); sin fuente
 validacion_emsr859:
   # Evento de validación de enero 2026 con EMSR859 como referencia binaria quemado / no quemado (ADR-0020).
   temporada: "2025_2026"

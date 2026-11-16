@@ -135,6 +135,12 @@ properties:
           factor_h: {type: array, minItems: 2, maxItems: 2, items: {type: number, exclusiveMinimum: 0}}
           n_factores: {type: integer, minimum: 3}
           n_muestra: {type: integer, minimum: 100}
+  regional:
+    type: object
+    required: [cv_maximo, minimo_incendios]
+    properties:
+      cv_maximo: {type: number, exclusiveMinimum: 0}
+      minimo_incendios: {type: integer, minimum: 2}
   validacion_emsr859:
     type: object
     required: [temporada, fecha_inicio, aois, region_columna, capa_quemado, capas_excluidas, huella_sin_dato, umm_m2, inspeccion]

@@ -140,6 +140,16 @@ def productos_umbrales(wildcards=None):
     ]
 
 
+def productos_regional(wildcards=None):
+    """Tablas finales de la etapa 09."""
+    return [
+        f"{RES}/tables/umbral_regional_por_corte.csv",
+        f"{RES}/tables/umbral_regional_combinacion.csv",
+        f"{RES}/tables/umbral_regional_loo_iteraciones.csv",
+        f"{RES}/tables/umbral_regional_loo_resumen.csv",
+    ]
+
+
 def pixeles_por_incendio(wildcards=None):
     """Parquet intermedio de píxeles de cada incendio usable."""
     return [
