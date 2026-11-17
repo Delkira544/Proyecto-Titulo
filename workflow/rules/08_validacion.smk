@@ -48,7 +48,10 @@ use rule query_scene_cloud as query_validation_scene_cloud with:
         "benchmarks/query_validation_scene_cloud_{fire_id}.tsv"
 
 
-use rule review_fire_cloudiness as review_validation_cloudiness with:
+# Checkpoint explícito: `use rule` sobre un checkpoint produce una regla común y
+# `productos_validacion` (common.smk) necesita `checkpoints.review_validation_cloudiness`.
+checkpoint review_validation_cloudiness:
+    """Decide usable/excluido por AOI de validación (mismo script que la calibración)."""
     input:
         stats=[f"{INT}/validacion/escenas/{fire_id}_stats.csv" for fire_id in _VAL_IDS],
         catalog=f"{RES}/catalogo/catalogo_validacion.csv",
@@ -56,10 +59,16 @@ use rule review_fire_cloudiness as review_validation_cloudiness with:
         catalog=f"{RES}/catalogo/catalogo_validacion_revisado.csv",
         usability=f"{EXT_META}/fires_validacion_usability.csv",
         summary=f"{EXT_META}/fires_validacion_usability_summary.csv",
+    params:
+        max_bad_pct=config["calidad"]["nubosidad_max_pct"],
+        min_coverage_pct=config["calidad"]["cobertura_min_pct"],
+        require_both=config["calidad"]["requiere_pre_y_post"],
     log:
         f"{LOGS}/review_validation_cloudiness.log",
     benchmark:
         "benchmarks/review_validation_cloudiness.tsv"
+    script:
+        "../scripts/03_review_fire_cloudiness.py"
 
 
 use rule export_fire_indices as export_validation_indices with:
@@ -75,7 +84,18 @@ use rule export_fire_indices as export_validation_indices with:
         "benchmarks/export_validation_indices_{fire_id}_{fecha}.tsv"
 
 
+use rule make_quicklooks as make_validation_quicklooks with:
+    input:
+        perimeters=f"{INT}/validacion/perimetros_validacion.gpkg",
+        usability=f"{EXT_META}/fires_validacion_usability.csv",
+    output:
+        touch(f"{RES}/figures/quicklooks_validacion/.hecho"),
+    log:
+        f"{LOGS}/make_validation_quicklooks.log",
+
+
 localrules:
+    make_validation_quicklooks,
     build_validation_perimeters,
     query_validation_scene_cloud,
     review_validation_cloudiness,

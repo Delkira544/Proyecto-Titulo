@@ -39,3 +39,4 @@ rule all:
         productos_regional,
         f"{RES}/emsr859_spike_hu041.md",
         f"{INT}/validacion/perimetros_validacion.gpkg",
+        productos_validacion,   # índices del evento de validación por AOI (ADR-0020)

@@ -19,6 +19,7 @@ VALIDATION_RULES = {
     "query_validation_scene_cloud",
     "review_validation_cloudiness",
     "export_validation_indices",
+    "make_validation_quicklooks",
 }
 
 
@@ -51,3 +52,8 @@ def test_calibration_does_not_depend_on_validation():
     rules = _upstream_rules(_calibration_targets())
     assert "build_fire_catalog" in rules  # el grafo se construyó de verdad
     assert not rules & VALIDATION_RULES
+
+
+def test_rule_all_requests_validation_indices():
+    """`rule all` debe producir los índices del evento de validación."""
+    assert "export_validation_indices" in _upstream_rules([])
