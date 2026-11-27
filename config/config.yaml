@@ -187,10 +187,10 @@ clasificacion:
   internacional:
     # Solo dNBR y RdNBR tienen cortes publicados; BAI y MIRBI no (sin mapa internacional). Decisión del usuario 2026-11-17.
     # dNBR: Key y Benson (2006), clases fusionadas «moderada-baja» y «moderada-alta» (omite el corte 0,44).
-    # [POR VERIFICAR] los valores contra el texto de Key y Benson (2006) antes de usarlos en la tesis.
+    # Verificado: Key y Benson (2006), tabla LA-2, p. LA-38 (dNBR x1000; rangos descritos como flexibles).
     dnbr: [0.10, 0.27, 0.66]         # escala NBR en [-1, 1]
-    # RdNBR: Miller y Thode (2007), Sierra Nevada, valores con NBR×1000. [POR VERIFICAR] contra el artículo.
-    rdnbr_x1000: [69, 316, 640]      # se convierten a la escala del proyecto dividiendo por 1000 (numerador ×1000, raíz con NBR sin escalar)
+    # RdNBR: Miller y Thode (2007), tabla 4, p. 73 (Sierra Nevada, NBR×1000). Límites inferiores de baja, moderada y alta.
+    rdnbr_x1000: [69, 316, 641]      # se convierten a la escala del proyecto dividiendo por 1000 (numerador ×1000, raíz con NBR sin escalar)
   # Ad hoc: sin parámetros propios; usa umbrales.* y multimodalidad.zona/recorte_percentil (misma semilla que la etapa 07),
   # por AOI, estrato e índice sobre el propio evento y sin filtro de multimodalidad.
 contraste_no_quemado:

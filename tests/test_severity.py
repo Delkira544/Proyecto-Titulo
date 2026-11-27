@@ -46,8 +46,8 @@ def test_stratified_shape_mismatch_raises():
 
 
 def test_rdnbr_scale_conversion():
-    out = rdnbr_cuts_to_project_scale([69.0, 640.0])
-    assert out == pytest.approx([0.069, 0.640])
+    out = rdnbr_cuts_to_project_scale([69.0, 641.0])
+    assert out == pytest.approx([0.069, 0.641])
 
 
 def _regional(rows):

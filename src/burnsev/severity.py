@@ -78,7 +78,8 @@ def rdnbr_cuts_to_project_scale(cuts_x1000: Sequence[float]) -> list[float]:
 
     Los cortes publicados vienen de un RdNBR con numerador en NBR×1000 y raíz de
     |NBR_pre| sin escalar, por lo que equivalen a 1000 veces el RdNBR del proyecto
-    (NBR en [-1, 1]); se divide por 1000. [POR VERIFICAR] contra el artículo.
+    (NBR en [-1, 1]); se divide por 1000. Fuente: Miller y Thode (2007), ecuación
+    de RdNBR, p. 73.
     """
     return [float(c) / FACTOR_RDNBR_X1000 for c in cuts_x1000]
 
