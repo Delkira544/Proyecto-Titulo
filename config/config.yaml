@@ -18,7 +18,7 @@ rutas:
   results: results
   logs: logs
   esquema_columnas: config/schema_columns.yaml
-  catastro_sit: resources/raw/conaf/sit/sit_2024_biobio.shp   # catastro de uso de suelo CONAF (SIT 2024); fecha de descarga/versión [POR VERIFICAR]
+  catastro_sit: resources/raw/conaf/sit/sit_2024_biobio.shp   # catastro de uso de suelo CONAF; procedencia en fuentes_raw.conaf/sit
 
 # Temporadas con shapefile disponible (carpetas dentro de rutas.raw_incendios).
 # 2019_2020 contiene incendios de ene–jun 2020, que caen en la ventana de calibración.
@@ -43,16 +43,21 @@ fuentes_raw:
   conaf/sit:
     fuente: CONAF (Sistema de Información Territorial)
     url: https://sit.conaf.cl/
-    fecha_descarga: 2026/09/08          # dada por el usuario; formato igual al del manifiesto previo (AAAA/MM/DD)
-    version_producto: Versión actualizada a 2025   # texto dado por el usuario; el archivo se llama sit_2024_biobio y su columna ORG_2024: inconsistencia sin resolver
+    fecha_descarga: "2025"              # indicada por el usuario (2026-11-27). Reemplaza 2026/09/08, que coincide con la fecha local de los archivos
+    version_producto: Versión 2025      # indicada por el usuario; el archivo se llama sit_2024_biobio y su columna ORG_2024
     licencia: No proporcionada          # el usuario indica que CONAF no la entregó
   EMSR859:
     fuente: Copernicus Emergency Management Service, Rapid Mapping (activación EMSR859, productos Grading)
     url: https://mapping.emergency.copernicus.eu/activations/EMSR859/
     version_producto: "GRA: AOI01 v3, AOI02 v2/v3, AOI03 v1, AOI04 v2 (versión por capa en el nombre de archivo)"
-    # fecha_descarga y licencia: no registradas (los zip de origen tienen fecha 30/01/2026)
+    fecha_descarga: 2026/10/23          # fecha de los archivos en disco, a indicación del usuario (un registro previo anotaba zip de origen del 30/01/2026)
+    licencia: "Términos de CEMS On-Demand Mapping, modificados el 07/06/2023 (https://mapping.emergency.copernicus.eu/terms-and-conditions/). El usuario indicó además https://cds.climate.copernicus.eu/licences/ec-sentinel, licencia de datos Sentinel cuyo texto no menciona CEMS"
   limites_chile:
-    fuente: "[POR VERIFICAR] límites administrativos de Chile (regiones, provincias, comunas)"
+    fuente: Biblioteca del Congreso Nacional de Chile (BCN), mapas vectoriales de regiones, provincias y comunas
+    url: https://www.bcn.cl/siit/mapas_vectoriales/index_html
+    fecha_descarga: 2026/09/11          # fecha de creación de los archivos, a indicación del usuario (igual a la de los zip descargados)
+    version_producto: "2026/09/11 (fecha del archivo, a indicación del usuario; la página de BCN declara ediciones de 2014, 2017 y diciembre de 2018)"
+    licencia: "Condiciones de uso de la página: libre uso citando a la BCN como fuente; material referencial, no apto para precisión geodésica (consultado el 2026-11-27)"
 
 ingesta:
   crs_trabajo: EPSG:32719          # CRS único del proyecto (ADR-0021): UTM 19S, nativo de los perímetros CONAF; distorsión de área <= 0,35 % en el Biobío
