@@ -1,5 +1,7 @@
 """Estadísticos, datos de histogramas y resumen por incendio."""
 
+from typing import cast
+
 import pandas as pd
 
 from burnsev.pixel_stats import (
@@ -35,7 +37,7 @@ for index in indices:
     low, high = display_range(pixels[index], params.percentiles)
     logger.info("%s: rango de bins [%.4f, %.4f]", index, low, high)
     for keys, group in all_zones.groupby(["estrato", "zona"]):
-        estrato, zona = str(keys[0]), str(keys[1])  # type: ignore[index]
+        estrato, zona = cast(tuple[str, str], keys)
         hist = histogram_table(group[index], params.bins, (low, high))
         parts.append(hist.assign(indice=index, estrato=estrato, zona=zona))
 hist_all = pd.concat(parts, ignore_index=True)

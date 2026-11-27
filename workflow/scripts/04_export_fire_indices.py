@@ -35,7 +35,9 @@ perimeter = cast(gpd.GeoDataFrame, perimeters[perimeters["fire_id"] == fire_id])
 if perimeter.empty:
     raise ValueError(f"{fire_id}: sin perímetro")
 projected = perimeter.to_crs(params.crs)
-perimeter = projected.set_geometry(projected.buffer(params.buffer_m))
+perimeter = cast(
+    gpd.GeoDataFrame, projected.set_geometry(projected.buffer(params.buffer_m))
+)
 
 init_ee(params.project_env)
 region = perimeter_geometry(perimeter, params.crs, params.simplify_m)
