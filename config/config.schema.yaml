@@ -1,7 +1,7 @@
 # Valida config.yaml al iniciar Snakemake: falla rápido y con mensaje claro.
 $schema: "https://json-schema.org/draft/2020-12/schema"
 type: object
-required: [proyecto, rutas, temporadas, ingesta, seleccion, calidad, sensor, escenas, gee, indices, indices_export, multimodalidad, umbrales, clasificacion, validacion_emsr859, semilla_aleatoria]
+required: [proyecto, rutas, temporadas, ingesta, seleccion, calidad, sensor, escenas, gee, indices, indices_export, multimodalidad, umbrales, clasificacion, contraste_no_quemado, validacion_emsr859, semilla_aleatoria]
 properties:
   proyecto:
     type: object
@@ -152,6 +152,13 @@ properties:
         properties:
           dnbr: {type: array, minItems: 3, maxItems: 3, items: {type: number}}
           rdnbr_x1000: {type: array, minItems: 3, maxItems: 3, items: {type: number}}
+  contraste_no_quemado:
+    type: object
+    required: [zona, n_desviaciones, muestra_recomendada]
+    properties:
+      zona: {enum: [fuera]}
+      n_desviaciones: {type: number, exclusiveMinimum: 0}
+      muestra_recomendada: {type: integer, minimum: 1}
   validacion_emsr859:
     type: object
     required: [temporada, fecha_inicio, aois, region_columna, capa_quemado, capas_excluidas, huella_sin_dato, umm_m2, inspeccion]

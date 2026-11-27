@@ -36,6 +36,7 @@ def _calibration_targets() -> list[str]:
         f"{res}/tables/umbrales_por_incendio.csv",
         f"{res}/tables/umbral_regional_combinacion.csv",
         f"{res}/tables/umbral_regional_loo_resumen.csv",
+        f"{res}/tables/contraste_no_quemado_resumen.csv",
     ]
 
 

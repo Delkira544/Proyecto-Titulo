@@ -150,6 +150,14 @@ def productos_regional(wildcards=None):
     ]
 
 
+def productos_contraste(wildcards=None):
+    """Tablas finales de la etapa 11."""
+    return [
+        f"{RES}/tables/contraste_no_quemado_por_incendio.csv",
+        f"{RES}/tables/contraste_no_quemado_resumen.csv",
+    ]
+
+
 def pixeles_por_incendio(wildcards=None):
     """Parquet intermedio de píxeles de cada incendio usable."""
     return [

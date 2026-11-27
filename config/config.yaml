@@ -193,6 +193,11 @@ clasificacion:
     rdnbr_x1000: [69, 316, 640]      # se convierten a la escala del proyecto dividiendo por 1000 (numerador ×1000, raíz con NBR sin escalar)
   # Ad hoc: sin parámetros propios; usa umbrales.* y multimodalidad.zona/recorte_percentil (misma semilla que la etapa 07),
   # por AOI, estrato e índice sobre el propio evento y sin filtro de multimodalidad.
+contraste_no_quemado:
+  # Etapa 11 (ADR-0025): contraste independiente del corte 1; solo se reporta, no fija umbrales. Solo calibración.
+  zona: fuera                  # buffer de indices_export.buffer_m alrededor del perímetro; puede contener área quemada
+  n_desviaciones: 2            # media + 2 desv. ≈ intervalo del 95 % de la clase sin quemar (Key y Benson, 2006)
+  muestra_recomendada: 5000    # píxeles no quemados recomendados por Key y Benson (2006); solo se reporta cuántos quedan bajo esto
 validacion_emsr859:
   # Evento de validación de enero 2026 con EMSR859 como referencia binaria quemado / no quemado (ADR-0020).
   temporada: "2025_2026"
