@@ -20,6 +20,7 @@ include: "rules/06_multimodalidad.smk"  # Silverman, dip y BIC por índice y est
 include: "rules/07_umbrales.smk"       # Otsu multinivel y mínimos KDE por combinación multimodal
 include: "rules/08_validacion.smk"     # evento de validación: zona EMSR859 ∩ Biobío, nubosidad e índices (ADR-0020)
 include: "rules/09_regional.smk"       # umbral regional (mediana, IQR, CV) y estabilidad leave-one-out
+include: "rules/10_clasificacion.smk"  # mapas de severidad del evento: internacional, regional y ad hoc
 
 
 rule all:
@@ -40,3 +41,4 @@ rule all:
         f"{RES}/emsr859_spike_hu041.md",
         f"{INT}/validacion/perimetros_validacion.gpkg",
         productos_validacion,   # índices del evento de validación por AOI (ADR-0020)
+        productos_severidad,    # mapas de severidad por AOI, índice y estrategia (HU-03.2)

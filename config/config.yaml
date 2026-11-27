@@ -180,6 +180,19 @@ regional:
   # Etapa 09 (HU-02.2): umbral regional = mediana entre incendios del umbral de cada combinación; estabilidad por CV.
   cv_maximo: 0.20          # PROVISORIO: criterio de estabilidad CV <= 0,20 fijado en el requisito de HU-02.2; sin fuente académica verificada
   minimo_incendios: 3      # PROVISORIO: mínimo de incendios con umbral para calcular IQR, CV y LOO (con menos queda «insuficiente»); sin fuente
+clasificacion:
+  # Etapa 10 (HU-03.2): mapas de severidad del evento por AOI, índice y estrategia. Misma grilla que los
+  # índices y misma codificación uint8 en todas las bandas. Cortes y clases: ADR-0024.
+  clases: {sin_dato: 0, sin_quemar: 1, baja: 2, moderada: 3, alta: 4}   # n_clases = 4 (ADR-0022); 0 = sin dato
+  internacional:
+    # Solo dNBR y RdNBR tienen cortes publicados; BAI y MIRBI no (sin mapa internacional). Decisión del usuario 2026-11-17.
+    # dNBR: Key y Benson (2006), clases fusionadas «moderada-baja» y «moderada-alta» (omite el corte 0,44).
+    # [POR VERIFICAR] los valores contra el texto de Key y Benson (2006) antes de usarlos en la tesis.
+    dnbr: [0.10, 0.27, 0.66]         # escala NBR en [-1, 1]
+    # RdNBR: Miller y Thode (2007), Sierra Nevada, valores con NBR×1000. [POR VERIFICAR] contra el artículo.
+    rdnbr_x1000: [69, 316, 640]      # se convierten a la escala del proyecto dividiendo por 1000 (numerador ×1000, raíz con NBR sin escalar)
+  # Ad hoc: sin parámetros propios; usa umbrales.* y multimodalidad.zona/recorte_percentil (misma semilla que la etapa 07),
+  # por AOI, estrato e índice sobre el propio evento y sin filtro de multimodalidad.
 validacion_emsr859:
   # Evento de validación de enero 2026 con EMSR859 como referencia binaria quemado / no quemado (ADR-0020).
   temporada: "2025_2026"

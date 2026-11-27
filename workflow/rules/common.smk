@@ -156,3 +156,38 @@ def pixeles_por_incendio(wildcards=None):
         f"{INT}/pixeles/{fire_id}_{fecha}.parquet"
         for fire_id, fecha in incendios_usables()
     ]
+
+
+def usables_validacion(wildcards=None):
+    """Filas (fire_id, fecha_post YYYYMMDD) de las AOI de validación usables."""
+    path = checkpoints.review_validation_cloudiness.get().output.usability
+    usable = pd.read_csv(path).query("estado == 'usable'")
+    fechas = pd.to_datetime(usable["fecha_post"]).dt.strftime("%Y%m%d")
+    return list(zip(usable["fire_id"], fechas, strict=True))
+
+
+def _validacion_por_aoi(variable, wildcards=None):
+    prod = config["indices_export"]["producto"]
+    return [
+        f"{PROC}/validacion/indices/{prod}_{fire_id}_{variable}_{fecha}.tif"
+        for fire_id, fecha in usables_validacion()
+    ]
+
+
+def indices_validacion(wildcards=None):
+    """Rásteres de índices del evento, uno por AOI usable."""
+    return _validacion_por_aoi("indices")
+
+
+def estratos_validacion(wildcards=None):
+    """Rásteres de estratos del evento, uno por AOI usable."""
+    return _validacion_por_aoi("estrato")
+
+
+def productos_severidad(wildcards=None):
+    """Mapas de severidad por AOI usable y tabla de umbrales ad hoc (etapa 10)."""
+    return [
+        *_validacion_por_aoi("severidad"),
+        f"{RES}/tables/umbrales_adhoc_evento.csv",
+        f"{RES}/tables/severidad_conteo_clases.csv",
+    ]

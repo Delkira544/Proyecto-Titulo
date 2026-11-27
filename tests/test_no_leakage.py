@@ -19,6 +19,9 @@ VALIDATION_RULES = {
     "query_validation_scene_cloud",
     "review_validation_cloudiness",
     "export_validation_indices",
+    "label_validation_strata",
+    "compute_adhoc_thresholds",
+    "classify_event_severity",
     "make_validation_quicklooks",
 }
 

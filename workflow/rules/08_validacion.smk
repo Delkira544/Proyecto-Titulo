@@ -84,6 +84,19 @@ use rule export_fire_indices as export_validation_indices with:
         "benchmarks/export_validation_indices_{fire_id}_{fecha}.tsv"
 
 
+use rule label_pixel_strata as label_validation_strata with:
+    input:
+        raster=f"{PROC}/validacion/indices/{_PROD}_{{fire_id}}_indices_{{fecha}}.tif",
+        catastro=config["rutas"]["catastro_sit"],
+        perimeters=f"{INT}/validacion/perimetros_validacion.gpkg",
+    output:
+        raster=f"{PROC}/validacion/indices/{_PROD}_{{fire_id}}_estrato_{{fecha}}.tif",
+        counts=f"{PROC}/validacion/indices/{_PROD}_{{fire_id}}_conteo_estrato_{{fecha}}.csv",
+        repairs=f"{PROC}/validacion/indices/{_PROD}_{{fire_id}}_reparaciones_sit_{{fecha}}.csv",
+    log:
+        f"{LOGS}/label_validation_strata_{{fire_id}}_{{fecha}}.log",
+
+
 use rule make_quicklooks as make_validation_quicklooks with:
     input:
         perimeters=f"{INT}/validacion/perimetros_validacion.gpkg",

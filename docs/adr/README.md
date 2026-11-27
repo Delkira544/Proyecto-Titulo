@@ -34,6 +34,7 @@ bibliográfico. La convención se define en el
 | [0021](0021-crs-unico-epsg32719.md) | Adoptar EPSG:32719 (UTM 19S) como CRS único del proyecto | Aceptado | 2026-10-29 |
 | [0022](0022-clases-y-alcance-calibracion-umbrales.md) | Número de clases y alcance de la calibración de umbrales | Aceptado | 2026-11-16 |
 | [0023](0023-umbral-regional-mediana-loo.md) | Umbral regional por mediana y estabilidad con CV y leave-one-out | Aceptado | 2026-11-16 |
+| [0024](0024-mapas-de-severidad-por-estrategia.md) | Mapas de severidad del evento por estrategia | Aceptado | 2026-11-17 |
 
 ## Estados
 
