@@ -1,61 +1,179 @@
 # Clasificación de severidad de daño post-incendio en Biobío
 
-Transferibilidad de umbrales de severidad de incendios (Key & Benson, 2006) al Biobío, Chile, con Sentinel-2 L2A.
+Transferibilidad de umbrales de severidad de incendios al Biobío, Chile, con
+Sentinel-2 L2A. Se comparan tres estrategias de umbral: internacional (Key y
+Benson, 2006; Miller y Thode, 2007), regional calibrada con incendios 2020–2025 y
+ad hoc, derivada del propio evento de enero de 2026. El enfoque es solo por
+umbrales, sin aprendizaje automático.
 
-- [Backlog Github](https://github.com/users/Delkira544/projects/2)
+- [Backlog en GitHub](https://github.com/users/Delkira544/projects/2)
 - Decisiones de diseño: [`docs/adr/`](./docs/adr/README.md)
+- Visión y requisitos: [`docs/`](./docs/00-vision-alcance.md)
+
+## Estado
+
+| Parte | Estado |
+|---|---|
+| Ingesta, catálogo y revisión de nubosidad | Implementado |
+| Índices y estratos, calibración y evento | Implementado |
+| Estadística, multimodalidad y umbrales (Otsu y KDE) | Implementado |
+| Umbral regional y estabilidad dejando un incendio fuera | Implementado |
+| Mapas de severidad del evento con las tres estrategias | Implementado |
+| Contraste del primer corte con la zona no quemada (solo informa) | Implementado |
+| Muestreo estratificado y evaluación de exactitud contra EMSR859 | **Sin etapa en el flujo** |
+| Comparación estadística entre estrategias | **Sin etapa en el flujo** |
+
+La evaluación contra EMSR859 no se ha ejecutado. Antes hay que fijar el margen de
+equivalencia
+([ADR-0016](./docs/adr/0016-criterios-de-decision-estadistica.md)) y el tamaño y
+la asignación de la muestra
+([ADR-0013](./docs/adr/0013-muestreo-estratificado-comun.md)). Después de ver sus
+resultados no se ajustan umbrales ni parámetros
+([ADR-0025](./docs/adr/0025-contraste-no-quemado-del-corte-1.md)).
+
+El [ADR-0026](./docs/adr/0026-bai-mirbi-exploratorios-en-severidad.md), sobre el
+alcance de BAI y MIRBI en severidad, está **propuesto** y no está vigente.
+
+Los parámetros están en [`config/config.yaml`](./config/config.yaml), validados
+con `config/config.schema.yaml`. Los marcados `PROVISORIO` no están cerrados.
 
 ## Requisitos
 
-- **Python 3.14.7** (fijado en `pyproject.toml`: `requires-python = "==3.14.*"`).
-- Entorno y dependencias con [`uv`](https://docs.astral.sh/uv/) (crea y mantiene el `.venv`). **No se usa conda**: todas las reglas de Snakemake corren en el `.venv`.
-- Linter y formateador: `ruff` (configurado en `pyproject.toml`).
-  El [ADR-0018](./docs/adr/0018-snakemake-gestor-flujo-trabajo.md) menciona «entornos conda por regla»; el proyecto aplica la regla de `CLAUDE.md` (sin conda) y el ADR queda sin enmendar por ahora.
-
-## Instalación
-
-Instalación limpia (`uv sync --locked`: crea el `.venv` con las versiones de `uv.lock` e instala `src/burnsev`; luego verifica con `burnsev.env_check` y hace `snakemake -n`):
-
-```bash
-python3 workflow/scripts/00_setup_env.py   # equivale a: uv sync --locked
-```
-
-Las dependencias se declaran en `pyproject.toml` y se fijan en `uv.lock` (`uv add <paquete>` actualiza ambos; `uv lock` regenera el lock).
+- **Python 3.14.7** (`pyproject.toml` exige `==3.14.*`; la versión usada queda en
+  `.python-version`).
+- [`uv`](https://docs.astral.sh/uv/), que crea el `.venv` y fija las dependencias.
+  **No se usa conda.** El
+  [ADR-0018](./docs/adr/0018-snakemake-gestor-flujo-trabajo.md) todavía menciona
+  entornos conda por regla y no se ha enmendado.
+- Para las reglas que usan Google Earth Engine:
+  - credenciales guardadas fuera del repositorio (`earthengine authenticate`);
+  - la variable de entorno `EARTHENGINE_PROJECT` con el proyecto de Earth Engine.
 
 ## Datos de entrada
 
-Los datos crudos van en `resources/raw/` (fuera de Git, inmutables). Esperado hoy:
+Van en `resources/raw/`, fuera de Git y sin modificar. La copia local usada pesa
+cerca de 2,5 GB.
 
-```
-resources/raw/conaf/incendios/{2019_2020,...,2024_2025}/if_magnitud_*.shp
-resources/raw/conaf/sit/sit_2024_biobio.shp
+| Ruta | Contenido |
+|---|---|
+| `resources/raw/conaf/incendios/<temporada>/` | Perímetros de CONAF, un `.shp` por temporada, de 2019_2020 a 2024_2025 |
+| `resources/raw/conaf/incendios_points/` | Puntos de inicio; solo completan fechas faltantes |
+| `resources/raw/conaf/sit/sit_2024_biobio.shp` | Catastro de uso de suelo |
+| `resources/raw/EMSR859/AOI01` a `AOI04` | Productos *Grading* de Copernicus EMS |
+| `resources/raw/limites_chile/Regiones/Regional.shp` | Límites regionales |
+
+Los archivos compañeros de cada shapefile también son necesarios. La procedencia
+declarada está en `config/config.yaml` (`fuentes_raw`) y el flujo la escribe, con
+la suma `sha256` de cada archivo, en `resources/external_meta/manifest.tsv`.
+Algunos datos de procedencia los indicó el usuario y no están confirmados por la
+institución; ver los comentarios del config.
+
+Los perímetros de CONAF **solo delimitan** los incendios; no son referencia de
+exactitud. El evento de enero de 2026 no tiene perímetro de CONAF: su zona se
+construye con las áreas de interés de EMSR859 recortadas al Biobío (AOI01, AOI03
+y AOI04; AOI02 queda fuera de la región).
+
+## Instalación
+
+Con los datos ya en su lugar (el último paso simula el flujo y necesita
+encontrarlos), y sin un `.venv` previo:
+
+```bash
+python3 workflow/scripts/00_setup_env.py
 ```
 
-Falta la temporada 2025_2026 (evento de validación, enero 2026): no hay perímetros CONAF. El catálogo solo cubre lo que existe.
+El script ejecuta `uv sync --locked`, comprueba que el entorno coincide con
+`uv.lock` y hace una simulación del flujo. Las dependencias se agregan con
+`uv add`.
+
+> La instalación desde un `.venv` nuevo con `uv` **todavía no se ha verificado**.
+> Tampoco se ha probado el flujo completo desde un clon limpio.
 
 ## Ejecución
 
-Desde la raíz del repo:
+Todo resultado se produce con Snakemake, desde la raíz del repositorio. Primero
+la simulación, que no ejecuta reglas:
 
 ```bash
-uv run snakemake -n --cores 1          # simulacro
-uv run snakemake --cores 1             # esqueleto actual (lee shapefiles locales, sin descargas)
-uv run pytest                          # pruebas de src/burnsev
-uv run ruff check                      # linter
-uv run ruff format --check             # formato (sin modificar)
+uv run snakemake -n --cores 1
 ```
 
-Productos actuales:
+Después, la ejecución:
 
-| Archivo | Contenido |
+```bash
+uv run snakemake --cores 4
+```
+
+> **Antes de ejecutar desde cero:** `results/` no se versiona, así que el flujo
+> vuelve a consultar y descargar desde Earth Engine. Revisa la simulación. Los
+> resultados remotos pueden cambiar si se actualiza la colección. En la copia
+> local, `results/` ocupa unos 223 MB; no es una medición del tráfico de descarga.
+
+Las miniaturas de las escenas no forman parte del objetivo por defecto. Se piden
+con las reglas `make_quicklooks` y `make_validation_quicklooks`.
+
+## Etapas
+
+| Etapa | Qué hace | Earth Engine | Salidas principales |
+|---|---|---|---|
+| 01 ingesta | Inventario, manifiesto y revisión de campos de EMSR859 | No | `manifest.tsv`, `inventario_shapefiles.csv`, `emsr859_spike_hu041.md` |
+| 02 catálogo | Selecciona incendios de calibración y registra el motivo | No | `catalogo_incendios.csv`, `fires.tsv` |
+| 03 escenas | Nubosidad dentro del perímetro y selección de escenas | Sí | `fires_usability.csv` |
+| 04 índices | dNBR, RdNBR, BAI y MIRBI; estratos y suficiencia | Sí (exportación) | GeoTIFF por incendio, `suficiencia_estratos.csv` |
+| 05 estadística | Valores de píxel, estadísticos y figuras | No | `valores_pixel.parquet`, `estadisticos_*.csv` |
+| 06 multimodalidad | Pruebas de Silverman y dip, con BIC informativo | No | `multimodalidad_*.csv` |
+| 07 umbrales | Otsu multinivel y mínimos de KDE por incendio | No | `umbrales_por_incendio.csv` |
+| 08 validación | Zona del evento, nubosidad, índices y estratos | Sí | `fires_validacion.tsv`, GeoTIFF por AOI |
+| 09 regional | Mediana entre incendios y estabilidad | No | `umbral_regional_*.csv` |
+| 10 clasificación | Umbrales ad hoc y mapas de severidad | No | GeoTIFF de severidad, `severidad_conteo_clases.csv` |
+| 11 contraste | Compara el primer corte con la zona no quemada | No | `contraste_no_quemado_*.csv` |
+
+Las reglas de cada etapa están en `workflow/rules/NN_etapa.smk`.
+
+En la última revisión de escenas registrada hay 40 incendios de calibración
+usables y 2 excluidos, y las 3 AOI de validación son usables. Las cifras vigentes
+están en `resources/external_meta/`.
+
+## Estructura
+
+| Carpeta | Contenido |
 |---|---|
-| `results/catalogo/catalogo_incendios.csv` | Incendios del Biobío con `estado` (dentro/fuera) y `motivo` |
-| `results/catalogo/fires.tsv` | Incendios «dentro» con `role=calibracion` |
-| `results/catalogo/inventario_shapefiles.csv` | CRS, columnas, geometrías inválidas por temporada |
-| `resources/external_meta/manifest.tsv` | Procedencia y `sha256` de los datos crudos |
+| `config/` | Parámetros, esquema de validación y alias de columnas |
+| `workflow/` | `Snakefile`, reglas y scripts |
+| `src/burnsev/` | Lógica reutilizable |
+| `tests/` | Pruebas con `pytest` |
+| `resources/raw/` | Datos externos (fuera de Git) |
+| `resources/external_meta/` | Manifiesto y tablas de usabilidad (en Git) |
+| `results/` | Salidas generadas (fuera de Git; no se editan a mano) |
+| `logs/`, `benchmarks/` | Registros y tiempos (se generan al ejecutar) |
+| `docs/` | Visión, requisitos y decisiones de diseño |
+| `gee/` | Reservada; la lógica de Earth Engine está en `src/burnsev/` |
 
-Los parámetros viven en `config/config.yaml` (los marcados `PROVISORIO` no están definidos).
+La calibración y la validación usan archivos y reglas separadas.
+`tests/test_no_leakage.py` comprueba que la calibración no lea datos del evento.
 
-## Estado del catálogo
+## Comprobaciones
 
-La revisión de nubosidad pre/post (Sentinel-2 vía Earth Engine) aún no está implementada: el catálogo deja `nubosidad_*` y `escena_*` vacíos, y el motivo de los incendios «dentro» indica «nubosidad pendiente de revisión».
+```bash
+uv run ruff check
+```
+
+```bash
+uv run ruff format --check
+```
+
+```bash
+uv run pyright
+```
+
+```bash
+uv check
+```
+
+```bash
+uv run pytest
+```
+
+```bash
+uv run snakemake -n --cores 1
+```
