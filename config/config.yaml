@@ -226,7 +226,7 @@ validacion_emsr859:
 
 criterios_decision:                # ADR-0016; fijados antes de evaluar contra EMSR859. Ninguna regla los usa todavía.
   margen_equivalencia: 0.05        # Δ en exactitud global. Criterio propio justificado en ADR-0016 (aprobado por el usuario el 2026-11-30; falta el profesor guía). Foody (2009) pide fijarlo antes; no respalda el número
-  alfa: 0.05                       # nivel de significancia (ADR-0016)
+  alfa: 0.05                       # nivel bilateral equivalente (ADR-0016); la familia usa 0,025 unilateral
   nivel_ic: 0.95                   # intervalo de la diferencia (ADR-0016); conservador para equivalencia
   correccion: holm                 # comparaciones múltiples (ADR-0016); familia de pruebas aún sin definir
 
@@ -246,5 +246,18 @@ muestreo_validacion:               # ADR-0028 (aprobado por el usuario el 2026-1
   submuestreo_etiqueta: 10         # subpíxeles por lado para estimar la fracción quemada de cada píxel (2 m con píxel de 20 m)
   fraccion_minima_quemado: 0.5     # píxel quemado si supera esta fracción (ADR-0014, regla > 50 %)
   repeticiones_potencia: 100000    # réplicas de la simulación de potencia (error de Monte Carlo ~0,13 puntos)
+
+comparacion_estrategias:           # ADR-0016 (enmienda del 2026-11-30; falta el profesor guía). Lo usa la etapa 13
+  prueba_decisoria: diferencia_ponderada   # media estratificada de acierto_A - acierto_B (Stehman, 2014); aplicación propia
+  alfa_unilateral_familia: 0.025   # Holm sobre 4 valores p unilaterales; paso más exigente 0,025/4
+  mcnemar:
+    uso: informativo               # nunca decide: Foody (2004, 2009) supone muestreo aleatorio simple
+    ponderado: false               # conteos b y c de los puntos interiores
+    correccion_continuidad: false  # z = (b - c) / raíz(b + c), Foody (2004, ec. 5)
+  pares_descriptivos: [[internacional, ad_hoc]]   # fuera de la familia, sin decisión
+  calibracion:                     # umbral «en el límite»: peor reparto de la diferencia entre estratos, solo con mapas (criterio propio)
+    replicas_cribado: 100000       # réplicas por reparto extremo para encontrar los peores
+    replicas_refinamiento: 2000000 # réplicas de los peores (error de Monte Carlo ~0,006 puntos al nivel 0,00625)
+    repartos_a_refinar: 5          # peores repartos de cada nivel que se repiten
 
 semilla_aleatoria: 20260101

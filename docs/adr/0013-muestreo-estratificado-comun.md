@@ -43,7 +43,8 @@ et al. (2014).
 
 **Positivas**
 - La misma muestra sirve a las tres estrategias y habilita la prueba de
-  McNemar.
+  McNemar. *Actualización 2026-11-30 (ADR-0016):* McNemar se reporta solo como
+  información; las decisiones usan la diferencia ponderada según el diseño.
 - Los estimadores son insesgados y se reportan con intervalos de confianza.
 
 **Negativas**

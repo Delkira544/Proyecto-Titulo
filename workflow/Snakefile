@@ -23,6 +23,7 @@ include: "rules/09_regional.smk"       # umbral regional (mediana, IQR, CV) y es
 include: "rules/10_clasificacion.smk"  # mapas de severidad del evento: internacional, regional y ad hoc
 include: "rules/11_contraste.smk"      # contraste del corte 1 con la zona no quemada (calibración)
 include: "rules/12_muestreo.smk"       # muestra de validación: dominios, tamaño y sorteo (ADR-0028)
+include: "rules/13_exactitud.smk"      # umbrales de decisión y exactitud (ADR-0016)
 
 
 rule all:
@@ -46,3 +47,4 @@ rule all:
         productos_severidad,    # mapas de severidad por AOI, índice y estrategia (HU-03.2)
         productos_contraste,    # contraste del corte 1 con la zona no quemada (ADR-0025)
         f"{PROC}/validacion/muestra/muestra_validacion.csv",  # muestra (ADR-0028)
+        f"{RES}/tables/umbrales_decision.csv",  # umbrales calibrados (ADR-0016)

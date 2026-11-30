@@ -1,11 +1,11 @@
-# ADR-0016: Criterios de decisión mediante McNemar, superioridad y equivalencia
+# ADR-0016: Decidir superioridad y equivalencia con la diferencia ponderada y reportar McNemar como información
 
 | Campo | Valor |
 |---|---|
-| **Estado** | Aceptado. Δ = 0,05 fijado y aprobado por el usuario el 2026-11-30; validación del profesor guía **pendiente** |
+| **Estado** | Aceptado. Δ = 0,05 y regla de McNemar (enmienda) definidos con el usuario el 2026-11-30; validación del profesor guía **pendiente** |
 | **Fecha** | 2026-09-29 |
 | **Origen** | Revisión posterior a la Fase 1 |
-| **Relacionado con** | RF-15, RNF-05, OE4, ADR-0013, ADR-0015 |
+| **Relacionado con** | RF-15, RNF-05, OE4, HU-04.3, ADR-0013, ADR-0015, ADR-0028 |
 
 ## Contexto
 
@@ -31,38 +31,202 @@ pares de estrategias) exige controlar el error por comparaciones múltiples.
    *Limitación:* no permite concluir equivalencia.
 3. **Prueba de McNemar para las diferencias y un criterio de equivalencia
    basado en intervalos de confianza, con corrección por comparaciones
-   múltiples.**
+   múltiples.** Era la opción adoptada hasta la enmienda del 2026-11-30.
+4. **Diferencia de exactitud ponderada según el diseño para decidir
+   superioridad y equivalencia; McNemar solo como información.** *Ventaja:*
+   decisión coherente con la muestra estratificada. *Limitación:* usarla sobre
+   la diferencia pareada es aplicación propia y se apoya en una aproximación
+   normal.
 
 ## Decisión
 
-Se adopta la opción 3, con los siguientes criterios, fijados antes del
-análisis y registrados en la configuración (RNF-05):
+Se adopta la opción 4 (enmienda del 2026-11-30, **antes** de etiquetar la muestra
+y de calcular cualquier exactitud). Reemplaza la regla anterior, que exigía además
+McNemar significativo para declarar superioridad.
 
-- **Prueba:** McNemar entre pares de estrategias sobre la muestra común
-  (ADR-0013).
-- **Nivel de significancia:** α = 0,05, con corrección de Holm por
-  comparaciones múltiples.
-- **Superioridad:** el umbral regional supera al internacional en una
-  combinación si el intervalo de confianza del 95 % de la diferencia de
-  exactitud global excluye el cero a favor del regional, y la prueba de
-  McNemar es significativa tras la corrección.
-- **Equivalencia:** el umbral regional es equivalente al ad hoc si el
-  intervalo de confianza de la diferencia queda completamente dentro de
-  (−Δ, +Δ).
 - **Margen de equivalencia Δ = 0,05** (5 puntos porcentuales de exactitud
   global). Es **criterio propio** del proyecto; su justificación está abajo.
 
-Este registro debe quedar con commit **antes de ejecutar la evaluación de
-exactitud**; la fecha del commit lo acredita. Δ no se cambia después de conocer
+### 1. Estimador que decide
+
+Para cada comparación e índice, d = exactitud global de A − exactitud global de
+B, con **A = regional**.
+
+- En cada punto, y = acierto_A − acierto_B (−1, 0 o 1).
+- d y su error estándar (EE) se estiman con los pesos del diseño: media
+  estratificada y su varianza, **con** corrección de población finita (Stehman,
+  2014, ec. 3 y 25–26).
+- **Principal:** estratos interiores AOI × uso (borde de 1 píxel excluido,
+  ADR-0028).
+
+**Respaldo.** Stehman (2014, ec. 1–3 y 25–26, pp. 4926–4931) formula el
+estimador y su varianza para la **media poblacional de una observación y_u**,
+y señala que y_u se define según el parámetro que se quiera estimar. La
+diferencia de exactitud es la media de y_u = acierto_A − acierto_B (por
+linealidad, la media de las diferencias es la diferencia de las medias). El
+artículo ejemplifica con valores 0 y 1: **usar −1, 0 y 1 para comparar dos mapas
+es aplicación propia de ese estimador general**; no se halló una fuente que
+desarrolle exactamente el caso pareado estratificado. Se valida además: (a) con
+un solo estrato y sin corrección finita coincide con Foody (2009, ec. 11) salvo
+n/(n − 1); (b) una prueba automática sobre una población sintética comprueba que
+el estimador es insesgado y que la varianza estimada concuerda con la
+observada.
+
+### 2. Familia y corrección por comparaciones múltiples
+
+Familia de **4** hipótesis (ADR-0028):
+
+| Índice | Comparación | Pregunta | Valor p unilateral |
+|---|---|---|---|
+| dNBR | regional − internacional | Superioridad | 1 − Φ(d / EE) |
+| RdNBR | regional − internacional | Superioridad | 1 − Φ(d / EE) |
+| dNBR | regional − ad hoc | Equivalencia | máx{1 − Φ((d + Δ)/EE); 1 − Φ((Δ − d)/EE)} |
+| RdNBR | regional − ad hoc | Equivalencia | máx{1 − Φ((d + Δ)/EE); 1 − Φ((Δ − d)/EE)} |
+
+En equivalencia, el valor p es el mayor de las dos pruebas unilaterales (Walker y
+Nowacki, 2011).
+
+**Holm** sobre los 4 valores p, con α = **0,025 unilateral** para la familia:
+se ordenan de menor a mayor y se informa el valor p ajustado
+p̃₍ₖ₎ = máx_{j ≤ k} mín{1; (4 − j + 1)·p₍ⱼ₎}. Una hipótesis pasa el umbral
+**nominal** si p̃ ≤ 0,025; el paso más exigente es 0,025/4, el usado para
+dimensionar la muestra (ADR-0028).
+
+**Respaldo de Holm:** la guía de la FDA (2022, *Multiple Endpoints in Clinical
+Trials*, «The Holm Procedure», p. 18) describe el procedimiento escalonado: se
+ordenan los valores p, se comparan con α/m, α/(m−1), …, α y se detiene en el
+primero que no pasa; señala además (p. 19) que no requiere supuestos sobre la
+correlación entre pruebas. Es una guía de ensayos clínicos, usada aquí por el
+método. El artículo original (Holm, 1979) **no se pudo leer** (acceso
+rechazado) y sigue `[POR VERIFICAR]`.
+
+El nivel 0,025 unilateral corresponde, sin corrección, al intervalo del 95 %: en
+superioridad equivale a una prueba bilateral al 0,05; en equivalencia es más
+estricto que el 90 % habitual de dos pruebas unilaterales al 0,05.
+
+### 3. Qué se concluye
+
+- **Superioridad** (por índice): «la regional supera a la internacional» solo si
+  p̃ ≤ 0,025. Si no, «**no se demostró** superioridad»; no significa que sean
+  iguales.
+- Si el intervalo del 95 % de d queda entero **bajo** cero, se informa como
+  hallazgo **descriptivo** que favorece a la internacional. No es una decisión de
+  la familia.
+- **Equivalencia** (por índice): «la regional es equivalente a la ad hoc en
+  exactitud global, con Δ = 0,05» solo si p̃ ≤ 0,025. Si no, «**no se demostró**
+  equivalencia»; no significa que difieran.
+- No se combina un índice con otro ni se elige después el más favorable.
+- Si ψ (proporción en que discrepan los dos mapas) es menor que Δ, se declara
+  junto a la decisión de equivalencia.
+- Si EE = 0 (ningún par discordante en la muestra), la comparación se informa
+  como **no evaluable** con esta aproximación.
+
+**Intervalos que se reportan** para cada comparación: el del 95 % sin ajuste
+(d ± 1,96·EE) y el simultáneo conservador de Bonferroni (d ± 2,498·EE, que
+corresponde a 0,025/4 por lado). **Decide p̃.** Como Holm es menos conservador que
+Bonferroni, una hipótesis puede demostrarse aunque el intervalo de Bonferroni
+cruce el límite; en ese caso se dice expresamente.
+
+### 3 bis. Qué es «en el límite» (fijado antes de etiquetar la muestra)
+
+La aproximación normal puede declarar de más. En la literatura leída, Romano et
+al. (2013, actas de JSM, estudio de simulación con muestras simples) observan
+que el intervalo normal para proporciones pareadas **cubre menos** de lo nominal
+en muchas condiciones; recomiendan una versión ajustada, definida para una sola
+tabla y no para muestras estratificadas, por lo que no se adopta.
+
+En su lugar, **criterio propio con control del error:** antes de leer la
+referencia se simula, **solo con los mapas**, el borde de cada hipótesis nula
+para todos los repartos extremos de la diferencia entre estratos
+(|r_h| ≤ ψ_h) y se calcula el umbral nominal que mantiene la tasa de falsos
+positivos en el nivel de cada paso de Holm, **en el peor de esos repartos**
+(regla `calibrate_decision_thresholds`, `src/burnsev/decision.py`; salida
+`results/tables/umbrales_decision.csv`).
+
+Cada hipótesis recibe una de tres decisiones:
+
+| Decisión | Condición (Holm, paso k) | Qué se escribe |
+|---|---|---|
+| **Demostrada** | pasa en el nivel nominal y p ≤ umbral calibrado, igual que las anteriores | Se afirma la superioridad o la equivalencia |
+| **En el límite** | pasa el nivel nominal pero no el calibrado (o una anterior quedó en el límite) | «Resultado en el límite: depende de la aproximación»; **no se afirma** |
+| **No demostrada** | no pasa el nivel nominal, o un paso anterior no pasó | «No se demostró» |
+
+Así, la «distancia» no es un número elegido a mano: es el tramo entre el umbral
+nominal y el calibrado de cada hipótesis y paso.
+
+| Hipótesis | Paso 1 (0,00625) | Paso 2 (0,00833) | Paso 3 (0,0125) | Paso 4 (0,025) | Error real del nominal en el peor caso, pasos 1 / 4 |
+|---|---|---|---|---|---|
+| dNBR, superioridad | 0,00397 | 0,00559 | 0,00891 | 0,01972 | 0,0091 / 0,0309 |
+| dNBR, equivalencia | 0,00380 | 0,00534 | 0,00865 | 0,01922 | 0,0095 / 0,0315 |
+| RdNBR, superioridad | 0,00444 | 0,00610 | 0,00963 | 0,02088 | 0,0085 / 0,0294 |
+| RdNBR, equivalencia | 0,00382 | 0,00539 | 0,00864 | 0,01937 | 0,0095 / 0,0312 |
+
+Límites: el peor caso es extremo (casi toda la diferencia concentrada en pocos
+estratos), por lo que la calibración es **conservadora**; usa la aproximación
+multinomial por estrato y tiene error de Monte Carlo (2 000 000 de réplicas en
+los peores repartos). Con el umbral calibrado, la potencia para una equivalencia
+**firme** en RdNBR con diferencia real de 2 puntos baja de 0,799 a **0,749**
+(en dNBR, de 0,981 a 0,972). El tamaño de la muestra no se cambia: ya está
+sorteada.
+
+### 4. Regla de McNemar
+
+McNemar **se calcula y reporta, pero no interviene en ninguna decisión.**
+
+- **Pares** (HU-04.3), en dNBR y en RdNBR: regional–internacional,
+  regional–ad hoc e internacional–ad hoc. BAI y MIRBI no tienen estrategia
+  internacional.
+- **Datos:** los puntos interiores, **sin ponderar**: b = puntos que acierta solo
+  A; c = puntos que acierta solo B.
+- **Estadístico** (Foody, 2004, ec. 5): z = (b − c) / √(b + c), sin corrección de
+  continuidad; valor p bilateral. Se informan b, c, z y p **sin ajuste** por
+  comparaciones múltiples. Si b + c = 0, no se calcula.
+- **Advertencia obligatoria en cada tabla:** «McNemar no considera los pesos del
+  diseño estratificado; se reporta como información y no sustenta las
+  decisiones».
+- Si McNemar y la decisión ponderada no coinciden, se reportan ambos y **la
+  decisión no cambia**.
+
+**Internacional frente a ad hoc** no responde ninguna de las dos preguntas: se
+reporta de forma **descriptiva** (d ponderada, intervalo del 95 % sin ajuste y
+McNemar), sin decisión y fuera de la familia.
+
+**Por qué McNemar no decide.** Foody (2004, p. 629; 2009, p. 1659) lo presenta o
+discute suponiendo **muestreo aleatorio simple**. Aquí la fracción muestreada
+cambia entre estratos interiores en un factor de unas 4,7 (de 0,068 % a 0,32 %).
+Por ejemplo, AOI04 es el 50,9 % del área interior y recibe el 18,2 % de los
+puntos interiores. El conteo sin ponderar describe la composición de la muestra,
+no la zona. Estas fuentes no evalúan el caso estratificado: **descartarlo como
+criterio es razonamiento propio**, apoyado además en que Stehman (2014) muestra
+que los estimadores por conteos quedan sesgados cuando los estratos no son las
+clases del mapa.
+
+### 5. Análisis secundarios (sin decisión)
+
+Sin borde excluido (todos los estratos, interiores y de borde), borde de 2
+píxeles (dominio, con el estimador de razón de Stehman, 2014, ec. 27–29),
+resultados por AOI o uso de suelo, y cualquier otro índice o método: d con su
+intervalo del 95 % sin ajuste, marcados como **descriptivos**.
+
+### 6. Control del error
+
+La primera simulación exploratoria repartía la diferencia en proporción a la
+discrepancia y daba, en equivalencia de dNBR, 0,0073 frente a 0,00625. **La
+calibración de la sección 3 bis la reemplaza:** en el peor reparto el error del
+umbral nominal es mayor, y **afecta también a la superioridad**.
+
+Este registro, con su enmienda, debe quedar con commit **antes de ejecutar la
+evaluación de exactitud**. Ni Δ ni estas reglas se cambian después de conocer
 resultados.
 
 ## Justificación de Δ = 0,05 (actualización 2026-11-30)
 
 ### Qué significa
 
-La estrategia regional se declara equivalente a la ad hoc solo si **todo** el
-intervalo de confianza del 95 % de la diferencia de exactitud global queda dentro
-de (−0,05; +0,05). No basta con que la diferencia observada sea menor que 0,05, ni
+La estrategia regional se declara equivalente a la ad hoc solo si las dos
+pruebas unilaterales lo demuestran tras la corrección de Holm (sección 3), es
+decir, si el intervalo de la diferencia al nivel de su paso queda **entero**
+dentro de (−0,05; +0,05). No basta con que la diferencia observada sea menor que 0,05, ni
 con que una prueba de diferencia no sea significativa. Δ no define la
 superioridad, que se evalúa contra cero.
 
@@ -126,10 +290,10 @@ número 0,05.** El número es un juicio del autor.
 
 ### Mantención del 95 %
 
-Se conserva el intervalo del 95 %. De las dos pruebas unilaterales descritas por
-Foody (2009, p. 1660) se deduce que α = 0,05 por lado correspondería a un
-intervalo del 90 % (deducción propia). Exigir el 95 % es **más conservador**
-para declarar equivalencia.
+Se conserva el nivel de 0,025 por lado (intervalo del 95 % antes de corregir).
+Walker y Nowacki (2011) indican que dos pruebas unilaterales a nivel α
+corresponden a un intervalo de (1 − 2α): 90 % para α = 0,05. Exigir 0,025 es
+**más conservador** para declarar equivalencia.
 
 ## Consecuencias
 
@@ -140,6 +304,10 @@ para declarar equivalencia.
 **Negativas**
 - La corrección por comparaciones múltiples reduce la potencia estadística
   en cada comparación individual.
+- La regla decisoria usa los estimadores de Stehman de una forma que ese trabajo
+  no presenta.
+- La enmienda se decidió conociendo la discrepancia entre mapas y la geometría de
+  referencia usada para el diseño, aunque sin ninguna exactitud calculada.
 
 **Pendientes (antes de evaluar)**
 - Validación de Δ por el profesor guía.
@@ -152,13 +320,26 @@ para declarar equivalencia.
 - ~~Definir el tratamiento de los píxeles sin umbral.~~ *ADR-0028:* la
   comparación principal usa el marco común con clase en los seis mapas; lo
   urbano queda fuera.
-- Revisar la prueba de McNemar: Foody (2004, 2009) la presenta o discute
-  suponiendo muestreo aleatorio simple y la muestra del ADR-0013 es
-  estratificada. **No se ha cambiado** la decisión.
-- Verificar Holm (1979) y la fórmula del tamaño de muestra.
+- ~~Revisar la prueba de McNemar.~~ Resuelto el 2026-11-30 (secciones 1 a 4).
+- Validación de la enmienda por el profesor guía.
+- ~~Fijar qué es «en el límite».~~ Fijado en la sección 3 bis.
+- Leer Holm (1979) (el procedimiento está respaldado por la guía de la FDA).
+- Verificar la fórmula del tamaño de muestra y, si aparece, una fuente que
+  desarrolle el caso pareado estratificado.
+- Evaluar las exactitudes en el flujo, con pruebas sobre datos sintéticos.
 
 ## Referencias
 
+- U.S. Food and Drug Administration (2022). *Multiple Endpoints in Clinical
+  Trials. Guidance for Industry.* https://www.fda.gov/media/162416/download
+- Romano, J. L., Kim, E. S., Rodríguez de Gil, P., Pham, T., Wu, P.-C., Nguyen,
+  D., & Kromrey, J. (2013). Interval estimation for the difference between
+  correlated proportions. *JSM Proceedings, Social Statistics Section.*
+  https://ww2.amstat.org/meetings/proceedings/2013/data/assets/handouts/308925_81499.pdf
+  (actas de congreso; no consta revisión por pares)
+- Walker, E., & Nowacki, A. S. (2011). Understanding equivalence and
+  noninferiority testing. *Journal of General Internal Medicine.*
+  https://doi.org/10.1007/s11606-010-1513-8 `[POR VERIFICAR volumen y páginas]`
 - Stehman, S. V. (2014). *International Journal of Remote Sensing*, 35(13),
   4923–4939. https://doi.org/10.1080/01431161.2014.930207 (estimadores del
   ADR-0013; no fija Δ).
@@ -169,5 +350,4 @@ para declarar equivalencia.
   equivalence and non-inferiority. *Remote Sensing of Environment*, 113(8),
   1658–1663. https://doi.org/10.1016/j.rse.2009.03.014
 - Holm, S. (1979). A simple sequentially rejective multiple test procedure.
-  *Scandinavian Journal of Statistics*, 6(2), 65–70.
-  *(verificar antes de citar)*
+  *Scandinavian Journal of Statistics*, 6(2), 65–70. `[POR VERIFICAR: no leído]`

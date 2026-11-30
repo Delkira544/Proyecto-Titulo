@@ -412,7 +412,7 @@ la referencia; no guarda etiquetas), `plan_validation_sample` (mapas) y
 
 **Negativas**
 - El reparto no es proporcional entre AOI: hay que usar estimadores ponderados.
-  Esto refuerza revisar McNemar (ADR-0016).
+  Por eso McNemar no decide (ADR-0016).
 - La comparación principal deja fuera lo urbano y los bordes.
 - Se calcularon proporciones de clase y discrepancias entre mapas antes de
   aprobar la familia de comparaciones y el método ad hoc. Esas cifras podrían
@@ -423,7 +423,7 @@ la referencia; no guarda etiquetas), `plan_validation_sample` (mapas) y
 - Validación del profesor guía, incluidos el ancho del buffer y la exclusión de
   lo urbano.
 - Definir qué se reporta sobre lo urbano fuera de la comparación principal.
-- Revisar McNemar (ADR-0016).
+- ~~Revisar McNemar (ADR-0016).~~ Resuelto el 2026-11-30 en el ADR-0016.
 - Revisar la unidad mínima de mapeo: los metadatos de `observedEventA` declaran
   «100.0 m» en AOI01 y AOI03 y «225.0 m» en AOI04; la configuración usa 225 m²
   para todas. No se cambió.

@@ -1,7 +1,7 @@
 # Valida config.yaml al iniciar Snakemake: falla rápido y con mensaje claro.
 $schema: "https://json-schema.org/draft/2020-12/schema"
 type: object
-required: [proyecto, rutas, temporadas, ingesta, seleccion, calidad, sensor, escenas, gee, indices, indices_export, multimodalidad, umbrales, clasificacion, contraste_no_quemado, validacion_emsr859, criterios_decision, muestreo_validacion, semilla_aleatoria]
+required: [proyecto, rutas, temporadas, ingesta, seleccion, calidad, sensor, escenas, gee, indices, indices_export, multimodalidad, umbrales, clasificacion, contraste_no_quemado, validacion_emsr859, criterios_decision, muestreo_validacion, comparacion_estrategias, semilla_aleatoria]
 properties:
   proyecto:
     type: object
@@ -209,4 +209,25 @@ properties:
       submuestreo_etiqueta: {type: integer, minimum: 1}
       fraccion_minima_quemado: {type: number, exclusiveMinimum: 0, exclusiveMaximum: 1}
       repeticiones_potencia: {type: integer, minimum: 1000}
+  comparacion_estrategias:
+    type: object
+    required: [prueba_decisoria, alfa_unilateral_familia, mcnemar, pares_descriptivos, calibracion]
+    properties:
+      prueba_decisoria: {type: string, enum: [diferencia_ponderada]}
+      alfa_unilateral_familia: {type: number, exclusiveMinimum: 0, exclusiveMaximum: 0.5}
+      mcnemar:
+        type: object
+        required: [uso, ponderado, correccion_continuidad]
+        properties:
+          uso: {type: string, enum: [informativo]}
+          ponderado: {type: boolean}
+          correccion_continuidad: {type: boolean}
+      pares_descriptivos: {type: array, items: {type: array, minItems: 2, maxItems: 2, items: {type: string}}}
+      calibracion:
+        type: object
+        required: [replicas_cribado, replicas_refinamiento, repartos_a_refinar]
+        properties:
+          replicas_cribado: {type: integer, minimum: 1000}
+          replicas_refinamiento: {type: integer, minimum: 1000}
+          repartos_a_refinar: {type: integer, minimum: 1}
   semilla_aleatoria: {type: integer}

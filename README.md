@@ -31,8 +31,9 @@ profesor guía). El tamaño y reparto de la muestra, el buffer, la semilla y las
 comparaciones principales están definidos en el
 [ADR-0028](./docs/adr/0028-diseno-muestra-bordes-semilla.md); la comparación
 principal no cubre lo urbano. La muestra ya se sortea en el flujo. Antes de
-evaluar falta implementar el etiquetado y las métricas, y revisar la prueba
-McNemar (ADR-0016). Después de ver sus
+evaluar falta implementar el etiquetado, las métricas y las pruebas de
+decisión. Según el ADR-0016, las decisiones usan la diferencia de exactitud
+ponderada y McNemar solo se reporta como información. Después de ver sus
 resultados no se ajustan umbrales ni parámetros
 ([ADR-0025](./docs/adr/0025-contraste-no-quemado-del-corte-1.md)).
 
@@ -137,6 +138,7 @@ con las reglas `make_quicklooks` y `make_validation_quicklooks`.
 | 10 clasificación | Umbrales ad hoc y mapas de severidad | No | GeoTIFF de severidad, `severidad_conteo_clases.csv` |
 | 11 contraste | Compara el primer corte con la zona no quemada | No | `contraste_no_quemado_*.csv` |
 | 12 muestreo | Dominios interior y borde, tamaño, potencia y sorteo | No | `muestra_reparto.csv`, `muestra_potencia.csv`, `muestra_validacion.csv` |
+| 13 exactitud | Umbrales de decisión calibrados solo con mapas | No | `umbrales_decision.csv` |
 
 La muestra (`results/processed/validacion/muestra/muestra_validacion.csv`) es una
 salida **protegida** (solo lectura): no se vuelve a sortear salvo un error de

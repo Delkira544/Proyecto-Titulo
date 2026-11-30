@@ -26,6 +26,7 @@ VALIDATION_RULES = {
     "build_sampling_domain",
     "plan_validation_sample",
     "draw_validation_sample",
+    "calibrate_decision_thresholds",
 }
 
 
