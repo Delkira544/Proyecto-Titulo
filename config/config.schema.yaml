@@ -1,7 +1,7 @@
 # Valida config.yaml al iniciar Snakemake: falla rápido y con mensaje claro.
 $schema: "https://json-schema.org/draft/2020-12/schema"
 type: object
-required: [proyecto, rutas, temporadas, ingesta, seleccion, calidad, sensor, escenas, gee, indices, indices_export, multimodalidad, umbrales, clasificacion, contraste_no_quemado, validacion_emsr859, criterios_decision, semilla_aleatoria]
+required: [proyecto, rutas, temporadas, ingesta, seleccion, calidad, sensor, escenas, gee, indices, indices_export, multimodalidad, umbrales, clasificacion, contraste_no_quemado, validacion_emsr859, criterios_decision, muestreo_validacion, semilla_aleatoria]
 properties:
   proyecto:
     type: object
@@ -190,4 +190,20 @@ properties:
       alfa: {type: number, exclusiveMinimum: 0, maximum: 1}
       nivel_ic: {type: number, exclusiveMinimum: 0, maximum: 1}
       correccion: {type: string, enum: [holm]}
+  muestreo_validacion:
+    type: object
+    required: [indices, metodo_regional, metodo_ad_hoc, comparaciones, minimo_por_clase, desviaciones_minimo, minimo_por_estrato, potencia, diferencia_supuesta, potencia_simulada_minima, anchos_sensibilidad_px, clave_semilla]
+    properties:
+      indices: {type: array, minItems: 1, items: {type: string}}
+      metodo_regional: {type: string}
+      metodo_ad_hoc: {type: string}
+      comparaciones: {type: array, minItems: 1, items: {type: array, minItems: 2, maxItems: 2, items: {type: string}}}
+      minimo_por_clase: {type: integer, minimum: 1}
+      desviaciones_minimo: {type: number, minimum: 0}
+      minimo_por_estrato: {type: integer, minimum: 2}
+      potencia: {type: number, exclusiveMinimum: 0, exclusiveMaximum: 1}
+      diferencia_supuesta: {type: number, minimum: 0}
+      potencia_simulada_minima: {type: number, exclusiveMinimum: 0, exclusiveMaximum: 1}
+      anchos_sensibilidad_px: {type: array, items: {type: integer, minimum: 0}}
+      clave_semilla: {type: string}
   semilla_aleatoria: {type: integer}

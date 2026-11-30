@@ -26,9 +26,11 @@ umbrales, sin aprendizaje automático.
 La evaluación contra EMSR859 no se ha ejecutado. El margen de equivalencia está
 fijado en Δ = 0,05
 ([ADR-0016](./docs/adr/0016-criterios-de-decision-estadistica.md), pendiente del
-profesor guía). Antes de evaluar faltan el tamaño y la asignación de la muestra
-([ADR-0013](./docs/adr/0013-muestreo-estratificado-comun.md)) y los pendientes
-del ADR-0016 sobre las comparaciones y la prueba estadística. Después de ver sus
+profesor guía). El tamaño y reparto de la muestra, el buffer, la semilla y las
+comparaciones principales están definidos en el
+[ADR-0028](./docs/adr/0028-diseno-muestra-bordes-semilla.md); la comparación
+principal no cubre lo urbano. Antes de evaluar falta implementar el muestreo y
+las métricas, y revisar la prueba McNemar (ADR-0016). Después de ver sus
 resultados no se ajustan umbrales ni parámetros
 ([ADR-0025](./docs/adr/0025-contraste-no-quemado-del-corte-1.md)).
 

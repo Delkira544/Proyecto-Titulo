@@ -51,7 +51,12 @@ et al. (2014).
   intervalos de confianza.
 
 **Pendientes**
-- Fijar el tamaño muestral y la asignación por estrato en la configuración.
+- ~~Fijar el tamaño muestral y la asignación por estrato en la configuración.~~
+  *Actualización 2026-11-30:* resuelto en el
+  [ADR-0028](0028-diseno-muestra-bordes-semilla.md) (pendiente del profesor
+  guía). Ese registro además divide los estratos en interior y borde de la
+  referencia, lo que modifica la independencia respecto de la geometría de
+  referencia de esta decisión; el análisis usa los pesos del diseño.
 - Buscar una fuente que respalde el argumento de autocorrelación espacial de
   la opción 1.
 

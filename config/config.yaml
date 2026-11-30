@@ -230,4 +230,18 @@ criterios_decision:                # ADR-0016; fijados antes de evaluar contra E
   nivel_ic: 0.95                   # intervalo de la diferencia (ADR-0016); conservador para equivalencia
   correccion: holm                 # comparaciones múltiples (ADR-0016); familia de pruebas aún sin definir
 
+muestreo_validacion:               # ADR-0028 (aprobado por el usuario el 2026-11-30; falta el profesor guía). Ninguna regla lo usa todavía
+  indices: [dnbr, rdnbr]           # índices de las comparaciones principales
+  metodo_regional: otsu_multinivel # ADR-0027
+  metodo_ad_hoc: otsu_multinivel   # mismo algoritmo que la regional
+  comparaciones: [[regional, internacional], [regional, ad_hoc]]   # por índice: 4 en total (familia de Holm)
+  minimo_por_clase: 50             # por clase de cada mapa y AOI; analogía con Olofsson et al. (2014)
+  desviaciones_minimo: 3           # margen sobre los puntos esperados; criterio propio
+  minimo_por_estrato: 50           # estratos interiores AOI x uso; criterio propio
+  potencia: 0.80                   # ejemplo en Walker y Nowacki (2011); sin fuente para mapas
+  diferencia_supuesta: 0.02        # d* de planificación; criterio propio
+  potencia_simulada_minima: 0.79   # tolerancia por simulación y redondeo (criterio G5)
+  anchos_sensibilidad_px: [0, 2]   # el ancho principal es indices_export.exclusion_borde_px (1)
+  clave_semilla: muestreo_validacion   # semilla derivada con seed_for(semilla_aleatoria, clave, aoi, uso, interior|borde)
+
 semilla_aleatoria: 20260101

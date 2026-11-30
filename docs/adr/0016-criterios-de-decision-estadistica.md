@@ -144,9 +144,14 @@ para declarar equivalencia.
 **Pendientes (antes de evaluar)**
 - Validación de Δ por el profesor guía.
 - ~~Fijar y justificar Δ.~~ Fijado el 2026-11-30.
-- Definir la familia de comparaciones para la corrección de Holm y el método ad
-  hoc de la comparación principal.
-- Definir el tratamiento de los píxeles sin umbral.
+- ~~Definir la familia de comparaciones para la corrección de Holm y el método ad
+  hoc de la comparación principal.~~ *Actualización 2026-11-30
+  ([ADR-0028](0028-diseno-muestra-bordes-semilla.md)):* 4 comparaciones, en dNBR
+  y RdNBR, regional frente a internacional y frente a ad hoc, con las tres AOI
+  juntas; regional y ad hoc con Otsu.
+- ~~Definir el tratamiento de los píxeles sin umbral.~~ *ADR-0028:* la
+  comparación principal usa el marco común con clase en los seis mapas; lo
+  urbano queda fuera.
 - Revisar la prueba de McNemar: Foody (2004, 2009) la presenta o discute
   suponiendo muestreo aleatorio simple y la muestra del ADR-0013 es
   estratificada. **No se ha cambiado** la decisión.
