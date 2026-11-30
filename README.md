@@ -20,7 +20,8 @@ umbrales, sin aprendizaje automático.
 | Umbral regional y estabilidad dejando un incendio fuera | Implementado |
 | Mapas de severidad del evento con las tres estrategias | Implementado |
 | Contraste del primer corte con la zona no quemada (solo informa) | Implementado |
-| Muestreo estratificado y evaluación de exactitud contra EMSR859 | **Sin etapa en el flujo** |
+| Muestra de validación: dominios, tamaño y sorteo (ADR-0028) | Implementado |
+| Etiquetado de la muestra y evaluación de exactitud contra EMSR859 | **Sin etapa en el flujo** |
 | Comparación estadística entre estrategias | **Sin etapa en el flujo** |
 
 La evaluación contra EMSR859 no se ha ejecutado. El margen de equivalencia está
@@ -29,8 +30,9 @@ fijado en Δ = 0,05
 profesor guía). El tamaño y reparto de la muestra, el buffer, la semilla y las
 comparaciones principales están definidos en el
 [ADR-0028](./docs/adr/0028-diseno-muestra-bordes-semilla.md); la comparación
-principal no cubre lo urbano. Antes de evaluar falta implementar el muestreo y
-las métricas, y revisar la prueba McNemar (ADR-0016). Después de ver sus
+principal no cubre lo urbano. La muestra ya se sortea en el flujo. Antes de
+evaluar falta implementar el etiquetado y las métricas, y revisar la prueba
+McNemar (ADR-0016). Después de ver sus
 resultados no se ajustan umbrales ni parámetros
 ([ADR-0025](./docs/adr/0025-contraste-no-quemado-del-corte-1.md)).
 
@@ -134,6 +136,12 @@ con las reglas `make_quicklooks` y `make_validation_quicklooks`.
 | 09 regional | Mediana entre incendios y estabilidad | No | `umbral_regional_*.csv` |
 | 10 clasificación | Umbrales ad hoc y mapas de severidad | No | GeoTIFF de severidad, `severidad_conteo_clases.csv` |
 | 11 contraste | Compara el primer corte con la zona no quemada | No | `contraste_no_quemado_*.csv` |
+| 12 muestreo | Dominios interior y borde, tamaño, potencia y sorteo | No | `muestra_reparto.csv`, `muestra_potencia.csv`, `muestra_validacion.csv` |
+
+La muestra (`results/processed/validacion/muestra/muestra_validacion.csv`) es una
+salida **protegida** (solo lectura): no se vuelve a sortear salvo un error de
+programación, que debe documentarse. Sus metadatos registran semilla, versión de
+NumPy, commit y sumas `sha256`. No contiene etiquetas de referencia.
 
 Las reglas de cada etapa están en `workflow/rules/NN_etapa.smk`.
 

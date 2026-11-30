@@ -230,7 +230,7 @@ criterios_decision:                # ADR-0016; fijados antes de evaluar contra E
   nivel_ic: 0.95                   # intervalo de la diferencia (ADR-0016); conservador para equivalencia
   correccion: holm                 # comparaciones múltiples (ADR-0016); familia de pruebas aún sin definir
 
-muestreo_validacion:               # ADR-0028 (aprobado por el usuario el 2026-11-30; falta el profesor guía). Ninguna regla lo usa todavía
+muestreo_validacion:               # ADR-0028 (aprobado por el usuario el 2026-11-30; falta el profesor guía). Lo usa la etapa 12
   indices: [dnbr, rdnbr]           # índices de las comparaciones principales
   metodo_regional: otsu_multinivel # ADR-0027
   metodo_ad_hoc: otsu_multinivel   # mismo algoritmo que la regional
@@ -243,5 +243,8 @@ muestreo_validacion:               # ADR-0028 (aprobado por el usuario el 2026-1
   potencia_simulada_minima: 0.79   # tolerancia por simulación y redondeo (criterio G5)
   anchos_sensibilidad_px: [0, 2]   # el ancho principal es indices_export.exclusion_borde_px (1)
   clave_semilla: muestreo_validacion   # semilla derivada con seed_for(semilla_aleatoria, clave, aoi, uso, interior|borde)
+  submuestreo_etiqueta: 10         # subpíxeles por lado para estimar la fracción quemada de cada píxel (2 m con píxel de 20 m)
+  fraccion_minima_quemado: 0.5     # píxel quemado si supera esta fracción (ADR-0014, regla > 50 %)
+  repeticiones_potencia: 100000    # réplicas de la simulación de potencia (error de Monte Carlo ~0,13 puntos)
 
 semilla_aleatoria: 20260101

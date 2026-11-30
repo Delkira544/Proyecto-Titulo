@@ -199,3 +199,17 @@ def productos_severidad(wildcards=None):
         f"{RES}/tables/umbrales_adhoc_evento.csv",
         f"{RES}/tables/severidad_conteo_clases.csv",
     ]
+
+
+def dominios_validacion(wildcards=None):
+    """Ráster de dominios de muestreo, uno por AOI usable (etapa 12)."""
+    prod = config["indices_export"]["producto"]
+    return [
+        f"{PROC}/validacion/muestra/{prod}_{fire_id}_dominio_{fecha}.tif"
+        for fire_id, fecha in usables_validacion()
+    ]
+
+
+def severidad_validacion(wildcards=None):
+    """Mapas de severidad del evento, uno por AOI usable."""
+    return _validacion_por_aoi("severidad")

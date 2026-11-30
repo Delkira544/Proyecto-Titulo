@@ -374,6 +374,36 @@ reportar siempre el resultado sin exclusión.
 Padilla et al. (2017), sobre estratificación y reparto en validación de área
 quemada, **no se pudo leer** (rechazo del repositorio).
 
+### 7. Implementación (2026-11-30)
+
+Etapa 12 del flujo (`workflow/rules/12_muestreo.smk`, `src/burnsev/sampling.py`,
+`tests/test_sampling.py`), en tres reglas: `build_sampling_domain` (única que lee
+la referencia; no guarda etiquetas), `plan_validation_sample` (mapas) y
+`draw_validation_sample` (dominios y reparto).
+
+- El flujo **reprodujo** el reparto de la sección 6: 3 192 interiores y 318 de
+  borde en los mismos estratos; mínimos C1 de 888, 318 y 205; base 1 475 y factor
+  2,162. Potencia simulada mínima: 0,796.
+- Sorteo: 3 510 puntos. `sha256` de la muestra:
+  `76e34bbfc6cd307c9c3a0a0efe70ffb6f1cc17792af6f85b7832a7598a7a3fb4`.
+- Verificado: repetir el sorteo da un archivo idéntico; sin puntos repetidos ni
+  fuera de su dominio o estrato. En la muestra, el menor número de puntos
+  interiores en una clase de un mapa principal y una AOI es **173** (mínimo 50).
+- El primer sorteo se hizo antes de versionar el código (metadatos: commit
+  `23deaa7` con cambios sin commit). La `sha256` permite comprobar que el código
+  versionado reproduce la misma muestra.
+- **Regeneración documentada:** tras el primer sorteo se corrigieron avisos de
+  tipos del script y de una función (sin cambiar el cálculo). Como Snakemake
+  detecta el cambio de código y la salida está protegida, se guardó una copia, se
+  eliminó la muestra y se volvió a generar con el flujo el mismo día. La `sha256`
+  fue **idéntica**. Antes del commit se corrigieron otros avisos de tipos
+  (`pyright` aún no había revisado los archivos nuevos). Tras el commit, la
+  muestra se vuelve a generar con el flujo para que sus metadatos apunten al
+  commit del código; debe conservar la `sha256` indicada arriba. El commit y el
+  estado del árbol vigentes son los de
+  `muestra_validacion_metadatos.json`.
+- No se etiquetó la muestra ni se calculó ninguna exactitud.
+
 ## Consecuencias
 
 **Positivas**
@@ -397,7 +427,8 @@ quemada, **no se pudo leer** (rechazo del repositorio).
 - Revisar la unidad mínima de mapeo: los metadatos de `observedEventA` declaran
   «100.0 m» en AOI01 y AOI03 y «225.0 m» en AOI04; la configuración usa 225 m²
   para todas. No se cambió.
-- Implementar el muestreo en el flujo con pruebas. La evidencia actual está en
+- ~~Implementar el muestreo en el flujo con pruebas.~~ Ver sección 7. La
+  evidencia exploratoria previa está en
   `docs/verificaciones/exploratorio/` (no versionado): `diseno_muestra.py`,
   `discrepancia_muestra.py`, `algoritmo_muestra.py`, `simula_potencia.py`,
   `limite_precision.py`, `geometria_muestra.py` y `geometria_ancho2.py`.

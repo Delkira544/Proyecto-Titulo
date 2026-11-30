@@ -23,6 +23,9 @@ VALIDATION_RULES = {
     "compute_adhoc_thresholds",
     "classify_event_severity",
     "make_validation_quicklooks",
+    "build_sampling_domain",
+    "plan_validation_sample",
+    "draw_validation_sample",
 }
 
 
