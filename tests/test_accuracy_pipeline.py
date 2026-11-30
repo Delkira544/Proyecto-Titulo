@@ -22,15 +22,23 @@ ROOT = Path(__file__).resolve().parents[1]
 CRS = "EPSG:32719"
 SHAPE = (120, 160)
 TRANSFORM = from_origin(100_000, 5_900_000, 20, 20)
-MAPS = [
-    f"{i}__{s}__{m}"
-    for i in ("dnbr", "rdnbr")
-    for s, m in (
-        ("internacional", "cortes_publicados"),
-        ("regional", "otsu_multinivel"),
-        ("adhoc", "otsu_multinivel"),
-    )
-] + ["bai__regional__kde_minimo"]
+MAPS = (
+    [
+        f"{i}__{s}__{m}"
+        for i in ("dnbr", "rdnbr")
+        for s, m in (
+            ("internacional", "cortes_publicados"),
+            ("regional", "otsu_multinivel"),
+            ("adhoc", "otsu_multinivel"),
+        )
+    ]
+    + [
+        f"{i}__{s}__kde_minimo"
+        for i in ("dnbr", "rdnbr")
+        for s in ("regional", "adhoc")
+    ]
+    + ["bai__regional__kde_minimo"]
+)
 
 
 class _Params(dict):
@@ -184,7 +192,74 @@ def outputs(tmp_path_factory):
         ),
         log=log,
     )
+    thresholds = tmp / "umbrales.csv"
+    pd.DataFrame(
+        [
+            {
+                "indice": index,
+                "comparacion": f"regional_vs_{other}",
+                "tipo": kind,
+                "paso_holm": step,
+                "umbral_calibrado": 0.004,
+            }
+            for index in ("dnbr", "rdnbr")
+            for other, kind in (
+                ("internacional", "superioridad"),
+                ("ad_hoc", "equivalencia"),
+            )
+            for step in (1, 2, 3, 4)
+        ]
+    ).to_csv(thresholds, index=False)
+    disagreement = tmp / "psi.csv"
+    pd.DataFrame(
+        [
+            {"comparacion": f"{i}: regional vs {o}", "discrepancia": 0.1}
+            for i in ("dnbr", "rdnbr")
+            for o in ("internacional", "ad_hoc")
+        ]
+    ).to_csv(disagreement, index=False)
+    compared = types.SimpleNamespace(
+        decisions=str(tmp / "decisiones.csv"),
+        mcnemar=str(tmp / "mcnemar.csv"),
+        descriptive=str(tmp / "descriptiva.csv"),
+        metadata=str(tmp / "comp_meta.json"),
+    )
+    _run(
+        "14_compare_strategies.py",
+        input=types.SimpleNamespace(
+            points=str(labelled),
+            thresholds=str(thresholds),
+            disagreement=str(disagreement),
+        ),
+        output=compared,
+        params=_Params(
+            sampling={
+                "indices": ["dnbr", "rdnbr"],
+                "comparaciones": [
+                    ["regional", "internacional"],
+                    ["regional", "ad_hoc"],
+                ],
+                "anchos_sensibilidad_px": [0, 2],
+            },
+            criteria={"margen_equivalencia": 0.05, "nivel_ic": 0.95},
+            comparison={
+                "alfa_unilateral_familia": 0.025,
+                "pares_descriptivos": [["internacional", "ad_hoc"]],
+            },
+            strategies={
+                "internacional": ["internacional", "cortes_publicados"],
+                "regional": ["regional", "otsu_multinivel"],
+                "ad_hoc": ["adhoc", "otsu_multinivel"],
+            },
+            main_width=1,
+            all_indices=["dnbr", "rdnbr"],
+        ),
+        log=log,
+    )
     return {
+        "decisions": pd.read_csv(compared.decisions),
+        "mcnemar": pd.read_csv(compared.mcnemar),
+        "descriptive": pd.read_csv(compared.descriptive),
         "points": pd.read_csv(labelled),
         "metrics": pd.read_csv(out.metrics, dtype={"aoi": str}),
         "matrices": pd.read_csv(out.matrices),
@@ -204,6 +279,8 @@ def _value(outputs, index, strategy, metric, cls="ambas", width=1, method=None):
     )
     if method:
         sel &= m.metodo == method
+    else:
+        sel &= m.grupo == "principal"
     assert sel.sum() == 1
     return m[sel].iloc[0]
 
@@ -247,3 +324,32 @@ def test_matrix_proportions_sum_to_one_and_metadata(outputs):
     )
     assert np.allclose(g.proporcion_area.sum(), 1.0)
     assert outputs["metadata"]["puntos"] == 720
+
+
+def test_decisions_follow_known_differences(outputs):
+    d = outputs["decisions"].set_index(["indice", "comparacion"])
+    # dNBR: la regional copia la referencia y la internacional se equivoca
+    row = d.loc["dnbr", "regional_vs_internacional"]
+    assert row.diferencia == pytest.approx(19 / 156, abs=3 * row.ee)
+    assert row.decision == "demostrada"
+    # mapas idénticos (EE = 0): no evaluable, no se demuestra nada
+    same = d.loc["dnbr", "regional_vs_ad_hoc"]
+    assert same.diferencia == 0 and same.ee == 0
+    assert same.decision == "no_demostrada" and np.isnan(same.p)
+    assert len(d) == 4
+
+
+def test_mcnemar_is_informative_for_three_pairs(outputs):
+    mc = outputs["mcnemar"]
+    assert len(mc) == 6  # tres pares en dos índices
+    assert mc.advertencia.str.contains("no sustenta las decisiones").all()
+    row = mc[(mc.indice == "dnbr") & (mc.b_estrategia == "internacional")].iloc[0]
+    assert row.b > 0 and row.c == 0
+
+
+def test_descriptive_tables_have_no_decision(outputs):
+    desc = outputs["descriptive"]
+    assert "decision" not in desc.columns
+    assert {"ancho_borde", "por_aoi", "por_uso", "par_descriptivo"} <= set(
+        desc.analisis
+    )

@@ -24,6 +24,7 @@ include: "rules/10_clasificacion.smk"  # mapas de severidad del evento: internac
 include: "rules/11_contraste.smk"      # contraste del corte 1 con la zona no quemada (calibración)
 include: "rules/12_muestreo.smk"       # muestra de validación: dominios, tamaño y sorteo (ADR-0028)
 include: "rules/13_exactitud.smk"      # umbrales de decisión y exactitud (ADR-0016)
+include: "rules/14_comparacion.smk"    # decisiones entre estrategias y McNemar (HU-04.3)
 
 
 rule all:
@@ -49,3 +50,4 @@ rule all:
         f"{PROC}/validacion/muestra/muestra_validacion.csv",  # muestra (ADR-0028)
         f"{RES}/tables/umbrales_decision.csv",  # umbrales calibrados (ADR-0016)
         f"{RES}/tables/exactitud_metricas.csv",  # matrices y exactitudes (HU-04.2)
+        f"{RES}/tables/comparacion_decisiones.csv",  # decisiones y McNemar (HU-04.3)

@@ -22,7 +22,7 @@ umbrales, sin aprendizaje automático.
 | Contraste del primer corte con la zona no quemada (solo informa) | Implementado |
 | Muestra de validación: dominios, tamaño y sorteo (ADR-0028) | Implementado |
 | Etiquetado de la muestra y exactitudes contra EMSR859 | Implementado |
-| Comparación estadística entre estrategias (decisiones y McNemar) | **Sin etapa en el flujo** |
+| Comparación estadística entre estrategias (decisiones y McNemar) | Implementado |
 
 La **exactitud** de cada mapa contra EMSR859 se calculó el 2026-11-30 (etapa 13;
 tablas `results/tables/exactitud_*.csv`). Son medidas de concordancia con una
@@ -138,6 +138,7 @@ con las reglas `make_quicklooks` y `make_validation_quicklooks`.
 | 11 contraste | Compara el primer corte con la zona no quemada | No | `contraste_no_quemado_*.csv` |
 | 12 muestreo | Dominios interior y borde, tamaño, potencia y sorteo | No | `muestra_reparto.csv`, `muestra_potencia.csv`, `muestra_validacion.csv` |
 | 13 exactitud | Umbrales de decisión (solo mapas), etiquetado de la muestra y exactitudes | No | `umbrales_decision.csv`, `exactitud_metricas.csv`, `exactitud_matrices.csv` |
+| 14 comparación | Decisiones de superioridad y equivalencia, McNemar informativo y análisis descriptivos | No | `comparacion_decisiones.csv`, `comparacion_mcnemar.csv`, `comparacion_descriptiva.csv` |
 
 La muestra (`results/processed/validacion/muestra/muestra_validacion.csv`) es una
 salida **protegida** (solo lectura): no se vuelve a sortear salvo un error de

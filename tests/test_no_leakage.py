@@ -29,6 +29,7 @@ VALIDATION_RULES = {
     "calibrate_decision_thresholds",
     "label_validation_sample",
     "compute_accuracy",
+    "compare_strategies",
 }
 
 
