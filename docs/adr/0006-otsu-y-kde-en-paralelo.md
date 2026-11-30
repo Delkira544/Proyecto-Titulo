@@ -55,6 +55,9 @@ correspondencia con las clases de la referencia (ADR-0014).
   regional si divergen. *Actualización 2026-11-16:* la concordancia se reporta
   como diferencia absoluta por corte y el número de clases quedó fijado en 4
   (ADR-0022); sigue pendiente qué método alimenta la estrategia regional.
+  *Actualización 2026-11-28:* resuelto en el
+  [ADR-0027](0027-otsu-base-umbral-regional.md): se mantienen ambos, las
+  conclusiones regionales se basan en Otsu y KDE es el análisis de sensibilidad.
 
 ## Referencias
 

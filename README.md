@@ -31,6 +31,10 @@ la asignación de la muestra
 resultados no se ajustan umbrales ni parámetros
 ([ADR-0025](./docs/adr/0025-contraste-no-quemado-del-corte-1.md)).
 
+Según el [ADR-0027](./docs/adr/0027-otsu-base-umbral-regional.md), las
+conclusiones de la estrategia regional se basan en Otsu, y KDE se reporta como
+análisis de sensibilidad. Falta la validación del profesor guía.
+
 El [ADR-0026](./docs/adr/0026-bai-mirbi-exploratorios-en-severidad.md), sobre el
 alcance de BAI y MIRBI en severidad, está **propuesto** y no está vigente.
 

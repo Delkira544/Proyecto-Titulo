@@ -37,6 +37,7 @@ bibliográfico. La convención se define en el
 | [0024](0024-mapas-de-severidad-por-estrategia.md) | Mapas de severidad del evento por estrategia | Aceptado | 2026-11-17 |
 | [0025](0025-contraste-no-quemado-del-corte-1.md) | Zona de cálculo, contraste del corte 1 con lo no quemado y Otsu de 2 clases | Aceptado | 2026-11-27 |
 | [0026](0026-bai-mirbi-exploratorios-en-severidad.md) | Tratar como exploratorias las clases de severidad de BAI y MIRBI | Propuesto | 2026-11-27 |
+| [0027](0027-otsu-base-umbral-regional.md) | Usar Otsu como base de las conclusiones regionales y KDE como análisis de sensibilidad | Aceptado | 2026-11-28 |
 
 ## Estados
 
