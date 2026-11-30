@@ -21,8 +21,8 @@ umbrales, sin aprendizaje automático.
 | Mapas de severidad del evento con las tres estrategias | Implementado |
 | Contraste del primer corte con la zona no quemada (solo informa) | Implementado |
 | Muestra de validación: dominios, tamaño y sorteo (ADR-0028) | Implementado |
-| Etiquetado de la muestra y evaluación de exactitud contra EMSR859 | **Sin etapa en el flujo** |
-| Comparación estadística entre estrategias | **Sin etapa en el flujo** |
+| Etiquetado de la muestra y exactitudes contra EMSR859 | Implementado |
+| Comparación estadística entre estrategias (decisiones y McNemar) | **Sin etapa en el flujo** |
 
 La evaluación contra EMSR859 no se ha ejecutado. El margen de equivalencia está
 fijado en Δ = 0,05
@@ -138,7 +138,7 @@ con las reglas `make_quicklooks` y `make_validation_quicklooks`.
 | 10 clasificación | Umbrales ad hoc y mapas de severidad | No | GeoTIFF de severidad, `severidad_conteo_clases.csv` |
 | 11 contraste | Compara el primer corte con la zona no quemada | No | `contraste_no_quemado_*.csv` |
 | 12 muestreo | Dominios interior y borde, tamaño, potencia y sorteo | No | `muestra_reparto.csv`, `muestra_potencia.csv`, `muestra_validacion.csv` |
-| 13 exactitud | Umbrales de decisión calibrados solo con mapas | No | `umbrales_decision.csv` |
+| 13 exactitud | Umbrales de decisión (solo mapas), etiquetado de la muestra y exactitudes | No | `umbrales_decision.csv`, `exactitud_metricas.csv`, `exactitud_matrices.csv` |
 
 La muestra (`results/processed/validacion/muestra/muestra_validacion.csv`) es una
 salida **protegida** (solo lectura): no se vuelve a sortear salvo un error de

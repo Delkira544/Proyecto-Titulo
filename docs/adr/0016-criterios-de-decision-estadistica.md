@@ -219,6 +219,35 @@ Este registro, con su enmienda, debe quedar con commit **antes de ejecutar la
 evaluación de exactitud**. Ni Δ ni estas reglas se cambian después de conocer
 resultados.
 
+## Alcance de las tablas de exactitud (fijado antes de etiquetar, 2026-11-30)
+
+Para cada mapa se calculan matriz de confusión (proporciones de área estimadas y
+conteos muestrales), exactitud global, de usuario y de productor de ambas clases
+con intervalo del 95 % (aproximación normal, recortado a [0, 1]) y Kappa como
+métrica secundaria sin intervalo (ADR-0015), con los estimadores de razón
+estratificada de Stehman (2014, ec. 27–29).
+
+| Grupo | Mapas | Uso |
+|---|---|---|
+| **principal** | dNBR y RdNBR: internacional; regional y ad hoc con Otsu | Base de los resultados |
+| **sensibilidad_kde** | dNBR y RdNBR: regional y ad hoc con KDE | Descriptivo |
+| **descriptivo_bai_mirbi** | BAI y MIRBI: regional y ad hoc, Otsu y KDE | Descriptivo; sin estrategia internacional (ADR-0026 sigue propuesto) |
+
+- Resultados con las tres AOI juntas y por AOI.
+- Ancho de borde **1 píxel** (principal), 0 y 2 (sensibilidad; el de 2, como
+  dominio de la muestra).
+- Donde un mapa no tiene clase (sin umbral), las cifras describen **solo la
+  parte con clase** y se informa la **cobertura** del mapa; esos mapas no son
+  comparables directamente con los de cobertura completa.
+- Una exactitud de usuario o productor con menos de 50 puntos en el denominador
+  se marca de **baja precisión**; con error estándar 0, el intervalo normal **no
+  es informativo** y se marca.
+- La muestra se dimensionó para dNBR y RdNBR: el mínimo de 50 no está
+  garantizado en los demás mapas.
+- Lo urbano y las demás zonas fuera del marco común **no están cubiertos**
+  (ADR-0028).
+- Esta etapa **no** calcula diferencias ni decisiones (HU-04.3).
+
 ## Justificación de Δ = 0,05 (actualización 2026-11-30)
 
 ### Qué significa

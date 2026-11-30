@@ -27,6 +27,8 @@ VALIDATION_RULES = {
     "plan_validation_sample",
     "draw_validation_sample",
     "calibrate_decision_thresholds",
+    "label_validation_sample",
+    "compute_accuracy",
 }
 
 

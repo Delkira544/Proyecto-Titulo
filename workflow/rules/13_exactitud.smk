@@ -30,3 +30,62 @@ rule calibrate_decision_thresholds:
 
 localrules:
     calibrate_decision_thresholds,
+
+
+_EXA = f"{PROC}/validacion/exactitud"
+
+
+rule label_validation_sample:
+    """Etiqueta de referencia y clase de cada mapa en los puntos sorteados."""
+    input:
+        points=f"{PROC}/validacion/muestra/muestra_validacion.csv",
+        reference=f"{INT}/validacion/referencia_emsr859.gpkg",
+        severity=severidad_validacion,
+        labels=estratos_validacion,
+    output:
+        f"{_EXA}/puntos_etiquetados.csv",
+    params:
+        sub=_MV["submuestreo_etiqueta"],
+        majority=_MV["fraccion_minima_quemado"],
+        width_px=config["indices_export"]["exclusion_borde_px"],
+        extra_widths=_MV["anchos_sensibilidad_px"],
+        crs=config["ingesta"]["crs_trabajo"],
+    log:
+        f"{LOGS}/label_validation_sample.log",
+    benchmark:
+        "benchmarks/label_validation_sample.tsv"
+    script:
+        "../scripts/13_label_validation_sample.py"
+
+
+rule compute_accuracy:
+    """Matrices de confusión y exactitudes por mapa, AOI y ancho de borde."""
+    input:
+        points=f"{_EXA}/puntos_etiquetados.csv",
+    output:
+        metrics=f"{RES}/tables/exactitud_metricas.csv",
+        matrices=f"{RES}/tables/exactitud_matrices.csv",
+        counts=f"{RES}/tables/exactitud_conteo_referencia.csv",
+        metadata=f"{_EXA}/exactitud_metadatos.json",
+    params:
+        main_width=config["indices_export"]["exclusion_borde_px"],
+        extra_widths=_MV["anchos_sensibilidad_px"],
+        confidence=_CRIT["nivel_ic"],
+        minimum_class=_MV["minimo_por_clase"],
+        main_indices=_MV["indices"],
+        main_methods={
+            "internacional": "cortes_publicados",
+            "regional": _MV["metodo_regional"],
+            "adhoc": _MV["metodo_ad_hoc"],
+        },
+    log:
+        f"{LOGS}/compute_accuracy.log",
+    benchmark:
+        "benchmarks/compute_accuracy.tsv"
+    script:
+        "../scripts/13_compute_accuracy.py"
+
+
+localrules:
+    label_validation_sample,
+    compute_accuracy,

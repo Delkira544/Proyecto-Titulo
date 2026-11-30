@@ -7,8 +7,16 @@ proporciones para que la corrección sea despreciable.
 
 import numpy as np
 import pytest
+from rasterio.transform import Affine
+from shapely.geometry import box
 
-from burnsev.accuracy import stratified_mean, stratified_ratio
+from burnsev.accuracy import (
+    cohen_kappa,
+    evaluate_map,
+    label_reference,
+    stratified_mean,
+    stratified_ratio,
+)
 
 # (mapa, referencia) por estrato, tabla 2 de Stehman (2014)
 STEHMAN = {
@@ -90,3 +98,79 @@ def test_paired_difference_is_unbiased_with_matching_variance():
         take.values()
     )
     assert abs(naive_expected - truth) > 0.01
+
+
+def _by(metrics):
+    return {(m["metrica"], m["clase"]): m for m in metrics}
+
+
+def test_evaluate_map_census_hand_values():
+    """Censo de 10 píxeles: valores de una matriz conocida y error cero."""
+    #            4 aciertos q | 2 comisión | 1 omisión | 3 aciertos nq
+    mapped = np.array([2, 3, 4, 2, 2, 3, 1, 1, 1, 1])
+    ref = np.array([1, 1, 1, 1, 0, 0, 1, 0, 0, 0])
+    metrics, cells = evaluate_map(
+        mapped, ref, np.ones(10), np.zeros(10), {0: 10}, z=1.96
+    )
+    m = _by(metrics)
+    assert m["exactitud_global", "ambas"]["valor"] == pytest.approx(0.7)
+    assert m["exactitud_global", "ambas"]["ee"] == 0
+    assert m["exactitud_usuario", "quemado"]["valor"] == pytest.approx(4 / 6)
+    assert m["exactitud_productor", "quemado"]["valor"] == pytest.approx(4 / 5)
+    assert m["exactitud_usuario", "no_quemado"]["valor"] == pytest.approx(3 / 4)
+    assert m["exactitud_productor", "no_quemado"]["valor"] == pytest.approx(3 / 5)
+    got = {(c["mapa"], c["referencia"]): c["puntos"] for c in cells}
+    assert got == {
+        ("quemado", "quemado"): 4,
+        ("quemado", "no_quemado"): 2,
+        ("no_quemado", "quemado"): 1,
+        ("no_quemado", "no_quemado"): 3,
+    }
+    # po = 0,7; pe = 0,6*0,5 + 0,4*0,5 = 0,5; kappa = 0,4
+    assert m["kappa", "ambas"]["valor"] == pytest.approx(0.4)
+
+
+def test_evaluate_map_weights_strata_not_points():
+    # estrato 0 (100 px): 1 de 2 correcto; estrato 1 (300 px): 2 de 2 correctos
+    mapped = np.array([2, 2, 1, 1])
+    ref = np.array([1, 0, 0, 0])
+    strata = np.array([0, 0, 1, 1])
+    metrics, _ = evaluate_map(mapped, ref, np.ones(4), strata, {0: 100, 1: 300}, z=1.96)
+    m = _by(metrics)
+    assert m["exactitud_global", "ambas"]["valor"] == pytest.approx(0.875)
+
+
+def test_evaluate_map_domain_and_missing_class():
+    mapped = np.array([2, 0, 1, 2, 1, 1])
+    ref = np.array([1, 1, 0, 0, 0, 1])
+    domain = np.array([1, 1, 1, 1, 1, 0], bool)  # el último queda fuera
+    metrics, cells = evaluate_map(mapped, ref, domain, np.zeros(6), {0: 6}, z=1.96)
+    m = _by(metrics)
+    assert m["cobertura_mapa", "ambas"]["valor"] == pytest.approx(4 / 5)
+    assert m["exactitud_global", "ambas"]["valor"] == pytest.approx(3 / 4)
+    assert sum(c["puntos"] for c in cells) == 4
+    assert sum(c["proporcion_area"] for c in cells) == pytest.approx(1)
+
+
+def test_cohen_kappa_undefined_with_single_class():
+    assert np.isnan(cohen_kappa([[1.0, 0.0], [0.0, 0.0]]))
+
+
+def test_label_reference_majority_and_border():
+    transform = Affine(20, 0, 0, 0, -20, 60)
+    geom = box(0, 0, 52, 60)  # columnas 0-1 completas; columna 2 al 60 %
+    rows, cols = np.array([1, 1, 1, 1]), np.array([0, 2, 3, 5])
+    out = label_reference(
+        geom,
+        transform,
+        (3, 6),
+        rows,
+        cols,
+        np.ones((3, 6), bool),
+        sub=10,
+        majority=0.5,
+        widths=[1, 2],
+    )
+    assert out["referencia"].tolist() == [1, 1, 0, 0]
+    assert out["borde_1"].tolist() == [False, True, True, False]
+    assert out["borde_2"].tolist() == [False, True, True, False]

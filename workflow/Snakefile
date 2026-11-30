@@ -48,3 +48,4 @@ rule all:
         productos_contraste,    # contraste del corte 1 con la zona no quemada (ADR-0025)
         f"{PROC}/validacion/muestra/muestra_validacion.csv",  # muestra (ADR-0028)
         f"{RES}/tables/umbrales_decision.csv",  # umbrales calibrados (ADR-0016)
+        f"{RES}/tables/exactitud_metricas.csv",  # matrices y exactitudes (HU-04.2)
