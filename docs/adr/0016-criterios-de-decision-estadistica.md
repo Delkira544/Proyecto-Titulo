@@ -248,6 +248,20 @@ estratificada de Stehman (2014, ec. 27–29).
   (ADR-0028).
 - Esta etapa **no** calcula diferencias ni decisiones (HU-04.3).
 
+## Registro de ejecución
+
+- **Regla y umbrales calibrados:** commit `ea83efa` (2026-11-30 16:02).
+- **Código de etiquetado y exactitud, y alcance de las tablas:** commit
+  `5cd8efd` (16:05), probado antes con datos sintéticos.
+- **Evaluación de exactitud (HU-04.2):** 2026-11-30 16:05:58, desde `5cd8efd` sin
+  cambios pendientes (`results/processed/validacion/exactitud/exactitud_metadatos.json`).
+  Verificada con un recálculo independiente de 148 cifras (diferencia máxima
+  6 × 10⁻¹⁶). Los commits son locales: no hay respaldo externo de las fechas.
+- **No ejecutado:** diferencias entre estrategias, decisiones y McNemar
+  (HU-04.3). Desde este registro, los resultados de exactitud **ya se conocen**:
+  cualquier cambio de reglas, umbrales o parámetros es posterior a ellos y debe
+  declararse como tal.
+
 ## Justificación de Δ = 0,05 (actualización 2026-11-30)
 
 ### Qué significa
