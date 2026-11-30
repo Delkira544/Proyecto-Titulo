@@ -224,4 +224,10 @@ validacion_emsr859:
     max_valores_listados: 15       # solo legibilidad del informe
     agrupar_por: [damage_gra, info]
 
+criterios_decision:                # ADR-0016; fijados antes de evaluar contra EMSR859. Ninguna regla los usa todavía.
+  margen_equivalencia: 0.05        # Δ en exactitud global. Criterio propio justificado en ADR-0016 (aprobado por el usuario el 2026-11-30; falta el profesor guía). Foody (2009) pide fijarlo antes; no respalda el número
+  alfa: 0.05                       # nivel de significancia (ADR-0016)
+  nivel_ic: 0.95                   # intervalo de la diferencia (ADR-0016); conservador para equivalencia
+  correccion: holm                 # comparaciones múltiples (ADR-0016); familia de pruebas aún sin definir
+
 semilla_aleatoria: 20260101

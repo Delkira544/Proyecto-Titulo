@@ -23,11 +23,12 @@ umbrales, sin aprendizaje automático.
 | Muestreo estratificado y evaluación de exactitud contra EMSR859 | **Sin etapa en el flujo** |
 | Comparación estadística entre estrategias | **Sin etapa en el flujo** |
 
-La evaluación contra EMSR859 no se ha ejecutado. Antes hay que fijar el margen de
-equivalencia
-([ADR-0016](./docs/adr/0016-criterios-de-decision-estadistica.md)) y el tamaño y
-la asignación de la muestra
-([ADR-0013](./docs/adr/0013-muestreo-estratificado-comun.md)). Después de ver sus
+La evaluación contra EMSR859 no se ha ejecutado. El margen de equivalencia está
+fijado en Δ = 0,05
+([ADR-0016](./docs/adr/0016-criterios-de-decision-estadistica.md), pendiente del
+profesor guía). Antes de evaluar faltan el tamaño y la asignación de la muestra
+([ADR-0013](./docs/adr/0013-muestreo-estratificado-comun.md)) y los pendientes
+del ADR-0016 sobre las comparaciones y la prueba estadística. Después de ver sus
 resultados no se ajustan umbrales ni parámetros
 ([ADR-0025](./docs/adr/0025-contraste-no-quemado-del-corte-1.md)).
 

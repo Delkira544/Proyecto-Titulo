@@ -26,7 +26,7 @@ bibliográfico. La convención se define en el
 | [0013](0013-muestreo-estratificado-comun.md) | Muestreo aleatorio estratificado común a las tres estrategias | Aceptado | 2026-09-29 |
 | [0014](0014-unidad-analisis-correspondencia-clases.md) | Unidad de análisis y correspondencia de clases entre EMSR859 y severidad | Aceptado | 2026-09-29 |
 | [0015](0015-metricas-de-exactitud.md) | Exactitudes global, de usuario y de productor como métricas principales | Aceptado | 2026-09-29 |
-| [0016](0016-criterios-de-decision-estadistica.md) | Criterios de decisión mediante McNemar, superioridad y equivalencia | Propuesto | 2026-09-29 |
+| [0016](0016-criterios-de-decision-estadistica.md) | Criterios de decisión mediante McNemar, superioridad y equivalencia | Aceptado | 2026-09-29 |
 | [0017](0017-configuracion-fuente-unica.md) | Archivo de configuración como fuente única de parámetros y de la partición de datos | Aceptado | 2026-09-29 |
 | [0018](0018-snakemake-gestor-flujo-trabajo.md) | Snakemake como gestor del flujo de trabajo, con entornos conda por regla | Aceptado | 2026-09-29 |
 | [0019](0019-veredicto-multimodalidad-bic-informativo.md) | Veredicto de multimodalidad por Silverman y dip, con el BIC solo como información | Aceptado | 2026-10-29 |
