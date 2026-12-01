@@ -276,6 +276,7 @@ def _value(outputs, index, strategy, metric, cls="ambas", width=1, method=None):
         & (m.clase == cls)
         & (m.ancho_borde_px == width)
         & (m.aoi == "todas")
+        & (m.uso == "todos")
     )
     if method:
         sel &= m.metodo == method
@@ -320,10 +321,23 @@ def test_map_with_gaps_reports_coverage(outputs):
 
 def test_matrix_proportions_sum_to_one_and_metadata(outputs):
     g = outputs["matrices"].groupby(
-        ["indice", "estrategia", "metodo", "ancho_borde_px", "aoi"]
+        ["indice", "estrategia", "metodo", "ancho_borde_px", "aoi", "uso"]
     )
     assert np.allclose(g.proporcion_area.sum(), 1.0)
     assert outputs["metadata"]["puntos"] == 720
+
+
+def test_accuracy_is_broken_down_by_land_use(outputs):
+    # un solo uso en los datos sintéticos: su desglose iguala al total
+    m = outputs["metrics"]
+    assert set(m.uso) == {"todos", "forestal"}
+    keys = ["indice", "estrategia", "metodo", "ancho_borde_px", "aoi"]
+    keys += ["metrica", "clase"]
+    total = m[m.uso == "todos"].set_index(keys).sort_index()
+    by_use = m[m.uso == "forestal"].set_index(keys).sort_index()
+    pd.testing.assert_frame_equal(
+        total[["valor", "ee", "n"]], by_use[["valor", "ee", "n"]]
+    )
 
 
 def test_decisions_follow_known_differences(outputs):

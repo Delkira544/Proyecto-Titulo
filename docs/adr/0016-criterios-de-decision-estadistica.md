@@ -248,6 +248,13 @@ estratificada de Stehman (2014, ec. 27–29).
   (ADR-0028).
 - Esta etapa **no** calcula diferencias ni decisiones (HU-04.3).
 
+**Adición posterior a los resultados (2026-11-30):** matrices y exactitudes **por
+uso de suelo** (forestal y «otras»), con las tres AOI juntas y cruzadas por AOI,
+porque el OE4 pide ese desglose y no se había incluido arriba. Es **descriptiva**,
+se definió **conociendo** las exactitudes por AOI y las diferencias pareadas por
+uso, y no cambia estimadores, umbrales, mapas, muestra ni decisiones. Se aplican
+las mismas marcas de baja precisión y error estándar 0.
+
 ## Registro de ejecución
 
 - **Regla y umbrales calibrados:** commit `ea83efa` (2026-11-30 16:02).

@@ -4,6 +4,7 @@ No calcula diferencias entre estrategias ni decide nada (HU-04.3).
 """
 
 import hashlib
+import itertools
 import json
 import subprocess
 from datetime import datetime
@@ -51,10 +52,18 @@ metric_rows, cell_rows, count_rows = [], [], []
 for width in sorted({main, *params.extra_widths}):
     data, domain = subsets(width)
     aois = ["todas", *sorted(data["aoi"].unique())]
-    for aoi in aois:
-        keep = np.ones(len(data), bool) if aoi == "todas" else data["aoi"] == aoi
+    uses = ["todos", *sorted(data["uso"].unique())]
+    for aoi, use in itertools.product(aois, uses):
+        keep = np.ones(len(data), bool)
+        if aoi != "todas":
+            keep &= (data["aoi"] == aoi).to_numpy()
+        if use != "todos":
+            keep &= (data["uso"] == use).to_numpy()
+        if not keep.any():
+            continue
+        # AOI y uso son parte del estrato: el filtro conserva estratos completos
         part = cast(pd.DataFrame, data.loc[keep])
-        dom = domain[np.asarray(keep)]
+        dom = domain[keep]
         sizes = part.groupby("estrato_diseno")["N_h"].first().to_dict()
         in_domain = part[dom]
         for cls, name in CLASS_NAMES.items():
@@ -63,6 +72,7 @@ for width in sorted({main, *params.extra_widths}):
                 {
                     "ancho_borde_px": width,
                     "aoi": aoi,
+                    "uso": use,
                     "clase_referencia": name,
                     "puntos": count,
                     "bajo_minimo": count < params.minimum_class,
@@ -78,6 +88,7 @@ for width in sorted({main, *params.extra_widths}):
                 "ancho_borde_px": width,
                 "analisis": "principal" if width == main else "sensibilidad",
                 "aoi": aoi,
+                "uso": use,
             }
             if not (part.loc[dom, f"mapa__{name}"] > 0).any():
                 metric_rows.append({**tags, "metrica": "sin_mapa", "n": 0})

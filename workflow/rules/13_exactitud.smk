@@ -59,7 +59,7 @@ rule label_validation_sample:
 
 
 rule compute_accuracy:
-    """Matrices de confusión y exactitudes por mapa, AOI y ancho de borde."""
+    """Matrices de confusión y exactitudes por mapa, AOI, uso y ancho de borde."""
     input:
         points=f"{_EXA}/puntos_etiquetados.csv",
     output:
