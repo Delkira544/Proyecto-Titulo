@@ -257,10 +257,74 @@ estratificada de Stehman (2014, ec. 27–29).
   cambios pendientes (`results/processed/validacion/exactitud/exactitud_metadatos.json`).
   Verificada con un recálculo independiente de 148 cifras (diferencia máxima
   6 × 10⁻¹⁶). Los commits son locales: no hay respaldo externo de las fechas.
-- **No ejecutado:** diferencias entre estrategias, decisiones y McNemar
-  (HU-04.3). Desde este registro, los resultados de exactitud **ya se conocen**:
-  cualquier cambio de reglas, umbrales o parámetros es posterior a ellos y debe
-  declararse como tal.
+- **Código de comparación (HU-04.3):** commit `f4e2cf7` (16:13), escrito
+  **después** de conocer las exactitudes pero aplicando sin cambios las reglas de
+  `ea83efa`; probado antes con datos sintéticos.
+- **Comparación (HU-04.3):** 2026-11-30 16:13:37, desde `f4e2cf7` sin cambios
+  pendientes (`comparacion_metadatos.json`). Un cálculo escrito aparte reprodujo
+  las 4 decisiones, las diferencias, los errores, los valores p y los conteos de
+  McNemar.
+- Los resultados **ya se conocen**: cualquier cambio de reglas, umbrales o
+  parámetros es posterior a ellos y debe declararse como tal.
+
+## Resultado de las decisiones (2026-11-30)
+
+d = exactitud global de la regional menos la de la otra estrategia, en puntos;
+interior (borde de 1 píxel excluido), tres AOI, 3 192 puntos.
+
+| Índice | Comparación | d | IC 95 % | p ajustado (Holm) | Decisión |
+|---|---|---|---|---|---|
+| dNBR | superioridad frente a internacional | +4,96 | [3,61; 6,31] | 9,6 × 10⁻¹³ | **Demostrada** |
+| RdNBR | superioridad frente a internacional | +12,61 | [11,03; 14,19] | 5,0 × 10⁻⁵⁵ | **Demostrada** |
+| dNBR | equivalencia con ad hoc (Δ = 5) | +11,62 | [10,38; 12,85] | 1 | **No demostrada** |
+| RdNBR | equivalencia con ad hoc (Δ = 5) | +32,32 | [30,99; 33,64] | 1 | **No demostrada** |
+
+Las dos superioridades pasan también el umbral calibrado; ninguna decisión
+quedó «en el límite». Sus intervalos de Bonferroni no cruzan cero. La
+discrepancia entre mapas (ψ) supera Δ en las cuatro comparaciones.
+
+**Observación descriptiva, no prevista como decisión:** en regional frente a ad
+hoc, el intervalo del 95 % queda entero **sobre** +5 en ambos índices. Es decir,
+los datos no son compatibles con una diferencia dentro del margen y van a favor
+de la regional. La regla registrada solo permite decidir «no se demostró
+equivalencia»; esta lectura se declara como posterior y descriptiva.
+
+**La ventaja de dNBR sobre la internacional (4,96 puntos)** es casi del tamaño
+de Δ. Δ se definió para equivalencia y no es un umbral de importancia de la
+superioridad.
+
+**McNemar (informativo):** en los tres pares y ambos índices, los conteos van en
+el mismo sentido que las diferencias ponderadas (regional > internacional > ad
+hoc), con p bilateral menor que 10⁻¹³ sin ajuste. No considera los pesos del
+diseño y no sustenta ninguna decisión. **Internacional frente a ad hoc**
+(descriptivo): +6,7 [5,7; 7,6] en dNBR y +19,7 [18,4; 21,1] en RdNBR a favor de
+la internacional.
+
+**Sensibilidades (descriptivas, intervalo del 95 % sin ajuste):**
+
+- **Ancho de borde 0 y 2:** las cuatro diferencias conservan el signo (dNBR
+  frente a internacional: +4,4 y +4,6; frente a ad hoc: +10,3 y +12,1; RdNBR:
+  +11,3 y +12,5; +28,7 y +34,2).
+- **KDE (ADR-0027):** frente a la internacional se mantienen +5,0 (dNBR) y +12,6
+  (RdNBR). **Frente a la ad hoc con KDE, dNBR cambia de lectura: −0,8
+  [−1,8; +0,2]**, aunque solo en el **59 %** del área donde ambos mapas tienen
+  clase, por lo que no es comparable con el principal. En RdNBR, +21,3 en el
+  81 % del área. La ventaja frente a la ad hoc **depende del método ad hoc**, al
+  menos en dNBR.
+- **Por AOI:** la diferencia no es homogénea. Frente a la internacional, dNBR en
+  AOI03 incluye cero ([−0,1; 4,2]). Frente a la ad hoc, RdNBR pasa de +7,6 en
+  AOI04 a **+74,8 en AOI01**; en dNBR, AOI04 da +4,8 [2,8; 6,9].
+- **Por uso:** las ventajas de la regional son mayores en «otras» que en
+  forestal; frente a la ad hoc en dNBR, +2,5 en forestal y +32,5 en «otras».
+
+**Alcance.** «La regional supera a la internacional» se refiere a exactitud
+global quemado / no quemado, **concordancia con EMSR859** (ADR-0007), en este
+evento, sin lo urbano ni los bordes, para dNBR y RdNBR con Otsu. No dice nada de
+las clases de severidad (ADR-0020). La ad hoc evaluada es la del ADR-0024:
+Otsu sobre toda la zona de trabajo del evento, que incluye mucho terreno no
+quemado, a diferencia de la calibración regional; el resultado **no se
+generaliza a toda estrategia ad hoc**. No se investigó la causa de su
+desempeño.
 
 ## Justificación de Δ = 0,05 (actualización 2026-11-30)
 
@@ -369,7 +433,8 @@ corresponden a un intervalo de (1 − 2α): 90 % para α = 0,05. Exigir 0,025 es
 - Leer Holm (1979) (el procedimiento está respaldado por la guía de la FDA).
 - Verificar la fórmula del tamaño de muestra y, si aparece, una fuente que
   desarrolle el caso pareado estratificado.
-- Evaluar las exactitudes en el flujo, con pruebas sobre datos sintéticos.
+- ~~Evaluar las exactitudes en el flujo, con pruebas sobre datos sintéticos.~~
+  Hecho (etapas 13 y 14).
 
 ## Referencias
 

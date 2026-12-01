@@ -24,16 +24,16 @@ umbrales, sin aprendizaje automático.
 | Etiquetado de la muestra y exactitudes contra EMSR859 | Implementado |
 | Comparación estadística entre estrategias (decisiones y McNemar) | Implementado |
 
-La **exactitud** de cada mapa contra EMSR859 se calculó el 2026-11-30 (etapa 13;
-tablas `results/tables/exactitud_*.csv`). Son medidas de concordancia con una
-estimación, no con verdad de terreno (ADR-0007), y **no cubren lo urbano** ni las
-demás zonas fuera del marco común
-([ADR-0028](./docs/adr/0028-diseno-muestra-bordes-semilla.md)). Faltan las
-**decisiones** de superioridad y equivalencia y McNemar (HU-04.3), cuyas reglas
-se fijaron antes de la evaluación
-([ADR-0016](./docs/adr/0016-criterios-de-decision-estadistica.md), Δ = 0,05,
-pendiente del profesor guía). Después de ver resultados no se ajustan umbrales ni
-parámetros
+La **exactitud** de cada mapa contra EMSR859 y las **decisiones** entre
+estrategias se calcularon el 2026-11-30 (etapas 13 y 14; tablas
+`results/tables/exactitud_*.csv` y `comparacion_*.csv`), con reglas fijadas antes
+de evaluar ([ADR-0016](./docs/adr/0016-criterios-de-decision-estadistica.md),
+Δ = 0,05, pendiente del profesor guía). El resumen, con sus sensibilidades y
+límites, está en ese registro. Son medidas de concordancia con una estimación, no
+con verdad de terreno (ADR-0007), y **no cubren lo urbano** ni las demás zonas
+fuera del marco común
+([ADR-0028](./docs/adr/0028-diseno-muestra-bordes-semilla.md)). Después de ver
+resultados no se ajustan umbrales ni parámetros
 ([ADR-0025](./docs/adr/0025-contraste-no-quemado-del-corte-1.md)).
 
 Según el [ADR-0027](./docs/adr/0027-otsu-base-umbral-regional.md), las
