@@ -271,6 +271,10 @@ las mismas marcas de baja precisión y error estándar 0.
   pendientes (`comparacion_metadatos.json`). Un cálculo escrito aparte reprodujo
   las 4 decisiones, las diferencias, los errores, los valores p y los conteos de
   McNemar.
+- **Desglose por uso de suelo (adición posterior):** 2026-11-30 23:27:04, desde
+  `34964bf` sin cambios pendientes. Las filas de totales y las tres tablas de
+  comparación quedaron iguales; un recálculo aparte de las 1 668 celdas por uso
+  coincidió (diferencia máxima 1 × 10⁻¹⁶).
 - Los resultados **ya se conocen**: cualquier cambio de reglas, umbrales o
   parámetros es posterior a ellos y debe declararse como tal.
 
@@ -332,6 +336,34 @@ Otsu sobre toda la zona de trabajo del evento, que incluye mucho terreno no
 quemado, a diferencia de la calibración regional; el resultado **no se
 generaliza a toda estrategia ad hoc**. No se investigó la causa de su
 desempeño.
+
+## Exactitud por uso de suelo (descriptiva, posterior a los resultados)
+
+Exactitud global en %, con intervalo del 95 %; interior (1 píxel excluido), tres
+AOI. Forestal: 2 003 puntos (423 quemados en la referencia). «Otras»: 1 189
+puntos (76 quemados). **Sin lo urbano.**
+
+| Uso | Índice | Internacional | Regional (Otsu) | Ad hoc (Otsu) |
+|---|---|---|---|---|
+| Forestal | dNBR | 88,1 [86,1; 90,2] | 92,1 [90,4; 93,7] | 89,6 [87,7; 91,5] |
+| Forestal | RdNBR | 84,0 [81,8; 86,2] | 93,1 [91,5; 94,6] | 69,5 [67,5; 71,4] |
+| Otras | dNBR | 87,5 [84,8; 90,3] | 94,8 [93,0; 96,7] | 62,3 [59,3; 65,4] |
+| Otras | RdNBR | 75,1 [71,8; 78,4] | 95,8 [94,1; 97,5] | 43,6 [40,4; 46,7] |
+
+- En «otras», la exactitud de **usuario** de quemado es baja en todas las
+  estrategias (regional 61,2 en dNBR y 65,8 en RdNBR; internacional 38,7 y 24,0;
+  ad hoc 17,2 y 12,3): mucho de lo que se mapea como quemado no lo está según
+  EMSR859. La exactitud global alta se apoya en que casi todo es no quemado.
+- En dNBR, la regional tiene **menor exactitud de productor** de quemado que las
+  otras dos (forestal: 92,0 frente a 98,8 y 97,5): omite más área quemada.
+- Cruce por AOI: en forestal de AOI03 con dNBR, la regional (91,9) queda apenas
+  bajo la internacional (92,4) y la ad hoc (92,8) en la estimación puntual; no
+  se calculó una diferencia pareada para ese cruce.
+- En «otras» por AOI hay **menos de 50 puntos quemados** en las tres (23, 39 y
+  14): sus exactitudes de productor, y varias de usuario, son de baja precisión.
+  Los valores de 100 con error estándar 0 no tienen un intervalo informativo.
+- Las tablas completas, con KDE, BAI, MIRBI y anchos 0 y 2, están en
+  `results/tables/exactitud_*.csv` (columna `uso`).
 
 ## Justificación de Δ = 0,05 (actualización 2026-11-30)
 
