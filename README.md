@@ -125,15 +125,19 @@ uv run snakemake --cores 4
 > resultados remotos pueden cambiar si se actualiza la colección. En la copia
 > local, `results/` ocupa unos 223 MB; no es una medición del tráfico de descarga.
 
-**Regeneración local verificada (2026-12-01).** En un clon limpio, con los
-índices exportados desde Earth Engine conservados como datos de entrada, el flujo
-regeneró todas las etapas locales (estadísticas, multimodalidad, umbrales,
-umbral regional, validación cruzada, muestra, exactitud, comparación y
-severidad) en unos 40 minutos con 8 núcleos. De 53 archivos comparados, 49 son
-idénticos byte a byte, incluida la muestra de validación (`sha256` igual). Los 4
-distintos son los metadatos de ejecución (fecha y commit); los contenidos de los
-dos GeoPackages coinciden. **No se verificó la descarga desde Earth Engine**: esos
-pasos dependen de un servicio remoto cuya colección puede actualizarse.
+**Reproducción completa verificada (2026-12-01).** En un clon sin `results/` y
+con solo los datos crudos de `resources/raw/`, `uv run snakemake --cores 8`
+ejecutó las 208 tareas, incluidas las consultas y descargas de Earth Engine, sin
+errores y en unos 43 minutos (la descarga fue de unos 100 MB). De 326 archivos
+comparados con los resultados originales, 309 son idénticos byte a byte: los 200
+rásteres de índices y estratos, la muestra de validación (`sha256` igual) y todas
+las tablas de umbrales, exactitud, comparación y severidad. Los 17 distintos son
+ruido de aritmética de punto flotante en las estadísticas de nubosidad de 9
+escenas (diferencias en la cifra 16 o 17), lo que cambia los bytes de dos
+tablas derivadas, el contenido de 3 GeoPackages (que es igual, con metadatos
+internos distintos) y los metadatos de ejecución (fecha y commit). Las
+miniaturas y las capturas de `results/` no forman parte del objetivo por defecto.
+Los resultados remotos pueden cambiar si Google actualiza la colección.
 
 Las miniaturas de las escenas no forman parte del objetivo por defecto. Se piden
 con las reglas `make_quicklooks` y `make_validation_quicklooks`.
