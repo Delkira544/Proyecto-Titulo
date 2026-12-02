@@ -25,6 +25,7 @@ include: "rules/11_contraste.smk"      # contraste del corte 1 con la zona no qu
 include: "rules/12_muestreo.smk"       # muestra de validación: dominios, tamaño y sorteo (ADR-0028)
 include: "rules/13_exactitud.smk"      # umbrales de decisión y exactitud (ADR-0016)
 include: "rules/14_comparacion.smk"    # decisiones entre estrategias y McNemar (HU-04.3)
+include: "rules/15_severidad.smk"      # severidad entre estrategias: cortes y desacuerdo entre mapas (ADR-0029)
 
 
 rule all:
@@ -51,3 +52,5 @@ rule all:
         f"{RES}/tables/umbrales_decision.csv",  # umbrales calibrados (ADR-0016)
         f"{RES}/tables/exactitud_metricas.csv",  # matrices y exactitudes (HU-04.2)
         f"{RES}/tables/comparacion_decisiones.csv",  # decisiones y McNemar (HU-04.3)
+        f"{RES}/tables/severidad_umbrales_diferencias.csv",  # cortes entre estrategias (ADR-0029)
+        f"{RES}/tables/severidad_desacuerdo_mapas.csv",  # desacuerdo entre mapas (ADR-0029)

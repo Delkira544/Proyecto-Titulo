@@ -30,6 +30,8 @@ VALIDATION_RULES = {
     "label_validation_sample",
     "compute_accuracy",
     "compare_strategies",
+    "compare_severity_thresholds",
+    "compare_severity_maps",
 }
 
 
