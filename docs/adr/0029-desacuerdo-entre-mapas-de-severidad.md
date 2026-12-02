@@ -86,6 +86,64 @@ son criterio propio.
   umbrales viene de los incendios de calibración.
 - Los resultados **no cambian** umbrales, mapas ni decisiones anteriores.
 
+## Registro de ejecución
+
+- **Diseño:** commit `dc8d12e`. **Código y pruebas:** commit `21c2d13`
+  (173 pruebas), escritos antes de ver cualquier resultado de esta etapa.
+- **Ejecución:** 2026-12-01 21:41:38, desde `21c2d13` sin cambios pendientes
+  (`results/processed/validacion/severidad/severidad_metadatos.json`).
+- **Verificación:** un cálculo aparte desde los rásteres reprodujo los **16
+  totales** (cuatro índices principales por par y método, todas las AOI y usos;
+  diferencia máxima 1 × 10⁻¹⁶). **No** se recalcularon por AOI, por uso, las
+  medidas ordinales ni la tabla de cortes.
+
+## Resultado (2026-12-01)
+
+Principal (dNBR y RdNBR con Otsu; forestal y otras; tres AOI; 1,9 millones de
+píxeles, cobertura del 99 %). D = desacuerdo total, Q = de cantidad, A = de
+asignación. «Dif. de clase» es la clase media del segundo mapa menos la del
+primero.
+
+| Índice | Par (primero, segundo) | D | Q | A | Discordantes de una clase | Dif. de clase |
+|---|---|---|---|---|---|---|
+| dNBR | regional, internacional | 15,7 % | 7,3 % | 8,4 % | 100 % | +0,16 |
+| dNBR | regional, ad hoc | 18,8 % | 13,2 % | 5,5 % | 95,9 % | +0,14 |
+| dNBR | internacional, ad hoc | 20,0 % | 11,1 % | 9,0 % | 100 % | −0,02 |
+| RdNBR | regional, internacional | 30,6 % | 12,7 % | 17,8 % | 96,2 % | +0,32 |
+| RdNBR | regional, ad hoc | 36,6 % | 29,5 % | 7,2 % | 98,9 % | +0,34 |
+| RdNBR | internacional, ad hoc | 41,5 % | 25,9 % | 15,6 % | 100 % | +0,02 |
+
+- **Casi todo el desacuerdo es de una sola clase**, y la regional asigna
+  **menos severidad** que la internacional: sin quemar 69,2 % del área frente a
+  62,0 % en dNBR, y 67,5 % frente a 55,0 % en RdNBR.
+- En los píxeles quemados en alguno de los dos mapas, el desacuerdo es mucho
+  mayor (dNBR 41–44 %; RdNBR 59–68 %), porque en el total domina el acuerdo en lo
+  no quemado.
+- **Cortes.** Los internacionales quedan **por debajo del Q1** regional en los
+  seis cortes de RdNBR y en dos de tres de dNBR; solo el tercero de dNBR cae
+  dentro del IQR. Nueve de los doce cortes regionales (dNBR y RdNBR con Otsu, dos
+  estratos) son **inestables** (CV > 0,20); la desviación relativa máxima del
+  leave-one-out es 8,4 %.
+- **La ad hoc es la que más varía entre AOI.** Frente a la regional, el
+  desacuerdo de RdNBR va de **10,4 % en AOI04 a 82,3 % en AOI01**; en AOI01 el
+  primer corte ad hoc de RdNBR es **negativo** (−0,15 en forestal, −0,20 en
+  otras), de modo que casi toda la zona sale como quemada. Los cortes ad hoc caen
+  dentro del IQR regional sobre todo en AOI04. Esto es una **lectura posterior**
+  que explica, como hipótesis respaldada por los cortes, la baja exactitud de la
+  ad hoc en AOI01 (ADR-0016); no se verificó la causa del corte negativo.
+- **Por uso:** el desacuerdo regional–ad hoc es mayor en «otras» (dNBR 39,9 %,
+  RdNBR 58,4 %) que en forestal (10,1 % y 27,7 %).
+- **KDE (sensibilidad):** regional–internacional da D de 26,1 % (dNBR) y 38,2 %
+  (RdNBR). Los mapas ad hoc con KDE solo tienen clase en el **57 %** (dNBR) y
+  **80 %** (RdNBR) del dominio, por lo que sus pares no son comparables con los
+  principales.
+- **BAI y MIRBI** (descriptivo): regional frente a ad hoc con Otsu, D de 12,4 % y
+  56,1 %.
+
+Estos números describen cuánto difieren las estrategias; **no indican cuál
+acierta más en severidad**. Tablas completas, con las matrices de cruce y la
+superficie por clase, en `results/tables/severidad_*.csv`.
+
 ## Consecuencias
 
 - Se agrega la etapa 15 (reglas `compare_severity_thresholds` y
