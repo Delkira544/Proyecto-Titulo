@@ -1,7 +1,7 @@
 # Valida config.yaml al iniciar Snakemake: falla rápido y con mensaje claro.
 $schema: "https://json-schema.org/draft/2020-12/schema"
 type: object
-required: [proyecto, rutas, temporadas, ingesta, seleccion, calidad, sensor, escenas, gee, indices, indices_export, multimodalidad, umbrales, clasificacion, contraste_no_quemado, validacion_emsr859, criterios_decision, muestreo_validacion, comparacion_estrategias, semilla_aleatoria]
+required: [proyecto, rutas, temporadas, ingesta, seleccion, calidad, sensor, escenas, gee, indices, indices_export, multimodalidad, umbrales, clasificacion, contraste_no_quemado, validacion_emsr859, criterios_decision, muestreo_validacion, comparacion_estrategias, comparacion_severidad, semilla_aleatoria]
 properties:
   proyecto:
     type: object
@@ -230,4 +230,13 @@ properties:
           replicas_cribado: {type: integer, minimum: 1000}
           replicas_refinamiento: {type: integer, minimum: 1000}
           repartos_a_refinar: {type: integer, minimum: 1}
+  comparacion_severidad:
+    type: object
+    required: [pares, indices_principales, metodo_principal, metodo_sensibilidad, estratos]
+    properties:
+      pares: {type: array, minItems: 1, items: {type: array, minItems: 2, maxItems: 2, items: {type: string, enum: [internacional, regional, ad_hoc]}}}
+      indices_principales: {type: array, minItems: 1, items: {type: string}}
+      metodo_principal: {type: string, enum: [otsu_multinivel, kde_minimo]}
+      metodo_sensibilidad: {type: string, enum: [otsu_multinivel, kde_minimo]}
+      estratos: {type: array, minItems: 1, items: {type: string, enum: [forestal, otras, urbano]}}
   semilla_aleatoria: {type: integer}

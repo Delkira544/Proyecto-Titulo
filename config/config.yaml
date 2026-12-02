@@ -260,4 +260,11 @@ comparacion_estrategias:           # ADR-0016 (enmienda del 2026-11-30; falta el
     replicas_refinamiento: 2000000 # réplicas de los peores (error de Monte Carlo ~0,006 puntos al nivel 0,00625)
     repartos_a_refinar: 5          # peores repartos de cada nivel que se repiten
 
+comparacion_severidad:             # ADR-0029: desacuerdo entre mapas de severidad y diferencias de umbrales. Descriptivo, sin referencia externa ni decisión
+  pares: [[regional, internacional], [regional, ad_hoc], [internacional, ad_hoc]]   # los tres pares de estrategias
+  indices_principales: [dnbr, rdnbr]   # BAI y MIRBI solo regional frente a ad hoc (ADR-0026 sigue propuesto): grupo descriptivo
+  metodo_principal: otsu_multinivel    # ADR-0027
+  metodo_sensibilidad: kde_minimo      # ADR-0027
+  estratos: [forestal, otras]          # lo urbano no tiene mapa regional (ADR-0024); se excluye de todos los mapas
+
 semilla_aleatoria: 20260101

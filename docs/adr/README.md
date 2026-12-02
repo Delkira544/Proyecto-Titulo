@@ -39,6 +39,7 @@ bibliográfico. La convención se define en el
 | [0026](0026-bai-mirbi-exploratorios-en-severidad.md) | Tratar como exploratorias las clases de severidad de BAI y MIRBI | Propuesto | 2026-11-27 |
 | [0027](0027-otsu-base-umbral-regional.md) | Usar Otsu como base de las conclusiones regionales y KDE como análisis de sensibilidad | Aceptado | 2026-11-28 |
 | [0028](0028-diseno-muestra-bordes-semilla.md) | Determinar el tamaño de muestra, la exclusión de bordes y la semilla con reglas fijadas antes de evaluar | Aceptado | 2026-11-30 |
+| [0029](0029-desacuerdo-entre-mapas-de-severidad.md) | Comparar la severidad entre estrategias por diferencia de umbrales y desacuerdo entre mapas | Aceptado | 2026-12-01 |
 
 ## Estados
 
