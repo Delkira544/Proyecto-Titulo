@@ -96,8 +96,14 @@ El script ejecuta `uv sync --locked`, comprueba que el entorno coincide con
 `uv.lock` y hace una simulación del flujo. Las dependencias se agregan con
 `uv add`.
 
-> La instalación desde un `.venv` nuevo con `uv` **todavía no se ha verificado**.
-> Tampoco se ha probado el flujo completo desde un clon limpio.
+> **Verificado el 2026-12-01** en un clon de Git sin `.venv`: `00_setup_env.py`
+> creó el entorno con `uv sync --locked` (Python 3.14.7), y pasaron las 173
+> pruebas, `ruff` y `burnsev.env_check`. Si copias `results/` al clon, la
+> simulación final del script puede fallar con `ProtectedOutputException`
+> (`draw_validation_sample` tiene salida protegida y un clon deja los archivos
+> versionados con fecha más nueva que los resultados). En un clon sin `results/`
+> no ocurre; si copiaste resultados, antes de ejecutar ajusta las fechas de los
+> archivos versionados o borra esa salida.
 
 ## Ejecución
 
@@ -118,6 +124,16 @@ uv run snakemake --cores 4
 > vuelve a consultar y descargar desde Earth Engine. Revisa la simulación. Los
 > resultados remotos pueden cambiar si se actualiza la colección. En la copia
 > local, `results/` ocupa unos 223 MB; no es una medición del tráfico de descarga.
+
+**Regeneración local verificada (2026-12-01).** En un clon limpio, con los
+índices exportados desde Earth Engine conservados como datos de entrada, el flujo
+regeneró todas las etapas locales (estadísticas, multimodalidad, umbrales,
+umbral regional, validación cruzada, muestra, exactitud, comparación y
+severidad) en unos 40 minutos con 8 núcleos. De 53 archivos comparados, 49 son
+idénticos byte a byte, incluida la muestra de validación (`sha256` igual). Los 4
+distintos son los metadatos de ejecución (fecha y commit); los contenidos de los
+dos GeoPackages coinciden. **No se verificó la descarga desde Earth Engine**: esos
+pasos dependen de un servicio remoto cuya colección puede actualizarse.
 
 Las miniaturas de las escenas no forman parte del objetivo por defecto. Se piden
 con las reglas `make_quicklooks` y `make_validation_quicklooks`.
