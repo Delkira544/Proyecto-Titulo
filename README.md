@@ -23,6 +23,7 @@ umbrales, sin aprendizaje automático.
 | Muestra de validación: dominios, tamaño y sorteo (ADR-0028) | Implementado |
 | Etiquetado de la muestra y exactitudes contra EMSR859 | Implementado |
 | Comparación estadística entre estrategias (decisiones y McNemar) | Implementado |
+| Comparación de la severidad entre estrategias (cortes y desacuerdo entre mapas, [ADR-0029](./docs/adr/0029-desacuerdo-entre-mapas-de-severidad.md)) | Implementado |
 
 La **exactitud** de cada mapa contra EMSR859 y las **decisiones** entre
 estrategias se calcularon el 2026-11-30 (etapas 13 y 14; tablas
