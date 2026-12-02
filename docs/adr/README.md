@@ -40,6 +40,7 @@ bibliográfico. La convención se define en el
 | [0027](0027-otsu-base-umbral-regional.md) | Usar Otsu como base de las conclusiones regionales y KDE como análisis de sensibilidad | Aceptado | 2026-11-28 |
 | [0028](0028-diseno-muestra-bordes-semilla.md) | Determinar el tamaño de muestra, la exclusión de bordes y la semilla con reglas fijadas antes de evaluar | Aceptado | 2026-11-30 |
 | [0029](0029-desacuerdo-entre-mapas-de-severidad.md) | Comparar la severidad entre estrategias por diferencia de umbrales y desacuerdo entre mapas | Aceptado | 2026-12-01 |
+| [0030](0030-estabilidad-umbrales-semilla-y-datos.md) | Medir en el flujo la estabilidad de los umbrales regionales ante la semilla y los datos | Aceptado | 2026-12-01 |
 
 ## Estados
 

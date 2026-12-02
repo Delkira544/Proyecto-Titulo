@@ -267,4 +267,12 @@ comparacion_severidad:             # ADR-0029: desacuerdo entre mapas de severid
   metodo_sensibilidad: kde_minimo      # ADR-0027
   estratos: [forestal, otras]          # lo urbano no tiene mapa regional (ADR-0024); se excluye de todos los mapas
 
+estabilidad_umbrales:              # ADR-0030: estabilidad de los umbrales regionales ante la semilla y los datos (evidencia del ADR-0027 dentro del flujo)
+  repeticiones_semilla: 20         # semillas consecutivas desde semilla_aleatoria; solo cambia el KDE (Otsu no usa azar). Valor del análisis exploratorio del ADR-0027
+  repeticiones_datos: 10           # repeticiones con una fracción de los píxeles; valor del análisis exploratorio del ADR-0027
+  fraccion_datos: 0.9              # fracción de píxeles que se conserva en cada repetición (antes del recorte por percentiles); criterio propio del ADR-0027
+  cambio_maximo: 0.10              # un corte se marca «sensible» si (máx - mín) / |mediana| de su umbral regional supera este valor; criterio fijado en el ADR-0027, sin fuente académica
+  clave_semilla: estabilidad_datos # semilla de cada repetición: seed_for(semilla_aleatoria, clave, repeticion, incendio, estrato, indice)
+  estratos_principales: [forestal, otras]   # el estrato urbano tiene datos insuficientes (ADR-0023) y se reporta aparte
+
 semilla_aleatoria: 20260101
