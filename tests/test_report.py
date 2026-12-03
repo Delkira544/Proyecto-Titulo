@@ -67,7 +67,7 @@ def test_decision_table_values_and_rows():
     text = report.table_decisions(_decisions())
     assert text.count("\\\\") == 5  # encabezado + cuatro filas
     assert "5,00" in text and "[4,00;\\,6,00]" in text and "Demostrada" in text
-    assert "$<10^{-8}$" in text
+    assert "$<10^{-9}$" in text
 
 
 def test_macro_names_are_letters_only_and_file_is_well_formed():
