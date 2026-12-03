@@ -83,6 +83,34 @@ usar el 90 % de los píxeles (punto 2). Entre incendios, **10 de sus 24 cortes
 siguen siendo inestables**. Basar las conclusiones en Otsu no convierte sus
 umbrales regionales en estables.
 
+### Reproducción en el flujo (2026-12-02)
+
+La etapa 16 ([ADR-0030](0030-estabilidad-umbrales-semilla-y-datos.md)) repite las
+dos pruebas centrales con el cálculo de la etapa 07 y sin KDE agrupado. Se
+ejecutó el 2026-12-02 desde el commit `629e0c8` sin cambios pendientes
+(`results/processed/tablas/estabilidad_metadatos.json`); la semilla 0 reproduce el
+umbral regional del flujo (diferencia máxima 3 × 10⁻¹⁴). Tablas:
+`results/tables/estabilidad_semilla.csv`, `estabilidad_datos.csv` y
+`estabilidad_resumen.csv`. Cortes con cambio relativo mayor que 10 %, en los 24
+cortes de forestal y «otras»:
+
+| Prueba | KDE (flujo) | Otsu (flujo) | Cifra exploratoria |
+|---|---|---|---|
+| Semilla, 20 semillas | **16** de 24 | sin azar | 16 de 24 |
+| 90 % de los píxeles, 10 repeticiones | **19** de 24 | **0** de 24 | 20 (KDE) y 0 (Otsu) |
+| Cambio mediano con 90 % | 23,2 % | 1,0 % | 18,2 % y 0,8 % |
+| Cambio máximo con 90 % | 78,8 % | 4,3 % | 74,0 % y 4,3 % |
+
+- **Las cifras coinciden en lo esencial:** misma cuenta de cortes sensibles a la
+  semilla (el ejemplo forestal, dNBR, corte 2 vuelve a dar 0,376 a 0,710) y Otsu
+  sigue sin superar el 10 % con el 90 % de los píxeles. Las diferencias en KDE
+  (19 frente a 20, mediana 23,2 frente a 18,2 %) se deben a otras submuestras y
+  al KDE exacto en lugar del agrupado.
+- **Urbano:** solo hay datos de dNBR, de un incendio por corte. Con el 90 % de los
+  píxeles, los tres cortes de Otsu cambian entre 14,8 y 24,0 % y dos de los tres
+  de KDE superan el 10 %: la ventaja de Otsu **no se observa en ese estrato**.
+- **La decisión no cambia.** Estas pruebas no se usaron para ajustar parámetros.
+
 ## Opciones consideradas
 
 1. **Mantener ambos con el mismo peso.** *Ventaja:* no cambia el diseño.
@@ -154,15 +182,19 @@ EMSR859 no se cambia el método base.
   cortes comparados (menos de medio paso de rejilla), con una diferencia máxima
   de 2 pasos. Una combinación al límite (bio2022-006, forestal, dNBR) alcanzó
   tres mínimos solo con el cálculo agrupado y movió un corte regional hasta 15 %.
-- La evidencia de los puntos 1 y 2 **no sale del flujo** y sus scripts y tablas están en
-  `docs/verificaciones/exploratorio/`, que Git ignora. No se reproduce desde un
+- Las pruebas **centrales** de los puntos 1 y 2 (semilla y 90 % de los píxeles,
+  con el KDE y Otsu del flujo) ya se reproducen dentro del flujo, ver «Reproducción
+  en el flujo». Las **variantes** de KDE (100 000 píxeles, todos los píxeles,
+  consenso de 20 semillas, rejilla y factores) siguen solo en
+  `docs/verificaciones/exploratorio/`, que Git ignora, y no se reproducen desde un
   clon.
 
 **Pendientes**
 - Validación del profesor guía. Si no la aprueba, se revisa antes de evaluar
   contra EMSR859.
-- Antes de usar estas cifras en la tesis, incorporar la prueba de estabilidad al
-  flujo de Snakemake y versionar su código (`CLAUDE.md` §6 y §9).
+- ~~Incorporar la prueba de estabilidad al flujo de Snakemake~~ Hecho para las
+  pruebas centrales (etapa 16, ADR-0030). Las variantes de KDE no se incorporaron:
+  no cambian ningún umbral.
 - Al fijar el margen y las comparaciones (ADR-0016), usar Otsu como resultado
   regional principal.
 

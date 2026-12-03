@@ -54,6 +54,17 @@ siguen siendo evidencia exploratoria: no cambian ningún umbral.
   parecen. Es una medida de sensibilidad, no un intervalo de confianza.
 - **Estable no significa exacto**; no hay referencia de exactitud de umbrales.
 
+## Registro de ejecución
+
+- **Diseño:** commit `555a42e`. **Código y pruebas:** commit `629e0c8` (178 pruebas),
+  antes de ver resultados.
+- **Ejecución:** 2026-12-02, 56 minutos con 8 núcleos, desde `629e0c8` sin
+  cambios pendientes. Una primera ejecución se interrumpió por un reinicio del
+  equipo y no dejó resultados; se repitió completa. La semilla 0 reproduce el
+  umbral regional del flujo (24 cortes; diferencia máxima 3 × 10⁻¹⁴).
+- **Resultado:** ver el ADR-0027, «Reproducción en el flujo». No se contradijo
+  ninguna cifra exploratoria de forma relevante.
+
 ## Consecuencias
 
 - Cierra el pendiente del ADR-0027 sobre incorporar la prueba al flujo para las

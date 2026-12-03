@@ -160,6 +160,8 @@ con las reglas `make_quicklooks` y `make_validation_quicklooks`.
 | 12 muestreo | Dominios interior y borde, tamaño, potencia y sorteo | No | `muestra_reparto.csv`, `muestra_potencia.csv`, `muestra_validacion.csv` |
 | 13 exactitud | Umbrales de decisión (solo mapas), etiquetado de la muestra y exactitudes | No | `umbrales_decision.csv`, `exactitud_metricas.csv`, `exactitud_matrices.csv` |
 | 14 comparación | Decisiones de superioridad y equivalencia, McNemar informativo y análisis descriptivos | No | `comparacion_decisiones.csv`, `comparacion_mcnemar.csv`, `comparacion_descriptiva.csv` |
+| 15 severidad | Diferencia de cortes y desacuerdo entre los mapas de severidad de las estrategias (ADR-0029) | No | `severidad_umbrales_diferencias.csv`, `severidad_desacuerdo_mapas.csv`, `severidad_matrices_cruce.csv` |
+| 16 estabilidad | Cambio del umbral regional con 20 semillas y con el 90 % de los píxeles (ADR-0030) | No | `estabilidad_semilla.csv`, `estabilidad_datos.csv`, `estabilidad_resumen.csv` |
 
 La muestra (`results/processed/validacion/muestra/muestra_validacion.csv`) es una
 salida **protegida** (solo lectura): no se vuelve a sortear salvo un error de
