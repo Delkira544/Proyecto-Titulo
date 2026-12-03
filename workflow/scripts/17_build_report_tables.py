@@ -71,7 +71,9 @@ def plot_accuracy(frame: pd.DataFrame, path: str, dpi: int) -> None:
     for ax, (index, label) in zip(axes, report.INDEX_NAMES.items(), strict=True):
         for k, (metric, cls, name, marker) in enumerate(series):
             for x, strategy in enumerate(report.STRATEGIES):
-                sub = main[(main["indice"] == index) & (main["estrategia"] == strategy)]
+                sub = pd.DataFrame(
+                    main[(main["indice"] == index) & (main["estrategia"] == strategy)]
+                )
                 row = next(
                     r
                     for r in sub.to_dict("records")
