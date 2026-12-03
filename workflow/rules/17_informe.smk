@@ -17,6 +17,9 @@ rule build_report_tables:
     output:
         macros=f"{_TEX}/cifras.tex",
         directory=directory(f"{_TEX}/tablas"),
+        figure=f"{RES}/figures/exactitud_estrategias.png",
+    params:
+        dpi=config["estadistica"]["figuras_dpi"],
     log:
         f"{LOGS}/build_report_tables.log",
     benchmark:
