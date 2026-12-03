@@ -54,7 +54,7 @@ def p_value(p: float | None) -> str:
         return num(p, 3)
     if p <= 0:  # el valor p se perdió por desbordamiento inferior
         return "$<10^{-300}$"
-    return f"$<10^{{{int(np.floor(np.log10(p)))}}}$"
+    return f"$<10^{{{int(np.ceil(np.log10(p)))}}}$"  # cota superior estricta
 
 
 def tabular(header: Sequence[str], rows: Sequence[Sequence[str]], align: str) -> str:

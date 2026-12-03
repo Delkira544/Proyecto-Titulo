@@ -17,7 +17,8 @@ def test_number_formats_use_decimal_comma_and_handle_missing():
 
 def test_p_value_notation():
     assert report.p_value(0.0123) == "0,012"
-    assert report.p_value(9.6e-13) == "$<10^{-13}$"
+    assert report.p_value(9.6e-13) == "$<10^{-12}$"  # 9,6e-13 < 1e-12
+    assert report.p_value(3.7e-14) == "$<10^{-13}$"
     assert report.p_value(float("nan")) == "--"
     assert report.p_value(0.0) == "$<10^{-300}$"  # desbordamiento inferior
 
@@ -66,7 +67,7 @@ def test_decision_table_values_and_rows():
     text = report.table_decisions(_decisions())
     assert text.count("\\\\") == 5  # encabezado + cuatro filas
     assert "5,00" in text and "[4,00;\\,6,00]" in text and "Demostrada" in text
-    assert "$<10^{-9}$" in text
+    assert "$<10^{-8}$" in text
 
 
 def test_macro_names_are_letters_only_and_file_is_well_formed():
