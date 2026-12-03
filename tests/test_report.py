@@ -81,3 +81,21 @@ def test_macro_names_are_validated():
     for bad in ("Global_Regional", "Global2", "Global Regional"):
         with pytest.raises(ValueError):
             report.validate_macro_names({bad: "1"})
+
+
+def test_stability_counts_by_criterion():
+    regional = pd.DataFrame(
+        {
+            "metodo": ["otsu_multinivel"] * 4 + ["kde_minimo"],
+            "indice": ["dnbr", "dnbr", "rdnbr", "rdnbr", "dnbr"],
+            "estrato": ["forestal", "otras", "forestal", "urbano", "forestal"],
+            "cv": [0.15, 0.22, 0.28, 0.10, 0.05],
+            "iqr_rel": [0.30, 0.10, 0.10, 0.10, 0.10],
+        }
+    )
+    # solo cuentan las filas de Otsu en forestal y otras: tres cortes
+    n = report.stability_counts(regional)
+    assert n == {"cortes": 3, "cv_020": 1, "cv_025": 2, "cv_030": 3, "iqr_020": 2}
+    macros = report.stability_macros(regional)
+    assert macros["InestablesCvVeinte"] == "2"
+    report.validate_macro_names(macros)

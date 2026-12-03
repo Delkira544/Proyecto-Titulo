@@ -14,12 +14,18 @@ rule build_report_tables:
         differences=f"{RES}/tables/severidad_umbrales_diferencias.csv",
         stability=f"{RES}/tables/estabilidad_resumen.csv",
         allocation=f"{RES}/tables/muestra_reparto.csv",
+        per_fire=f"{RES}/tables/umbrales_por_incendio.csv",
+        regional=f"{RES}/tables/umbral_regional_por_corte.csv",
     output:
         macros=f"{_TEX}/cifras.tex",
         directory=directory(f"{_TEX}/tablas"),
         figure=f"{RES}/figures/exactitud_estrategias.png",
+        figure_cv=f"{RES}/figures/estabilidad_cv.png",
+        figure_fires=f"{RES}/figures/umbrales_por_incendio.png",
     params:
         dpi=config["estadistica"]["figuras_dpi"],
+        cv_max=config["regional"]["cv_maximo"],
+        international=config["clasificacion"]["internacional"],
     log:
         f"{LOGS}/build_report_tables.log",
     benchmark:

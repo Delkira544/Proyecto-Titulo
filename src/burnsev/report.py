@@ -484,8 +484,45 @@ def build_macros(tables: Mapping[str, pd.DataFrame]) -> dict[str, str]:
                 out[f"CortesEstab{tag}{mtag}"] = str(int(sub.iloc[0].cortes))
                 out[f"CambioMediano{tag}{mtag}"] = percent(sub.iloc[0].mediana)
                 out[f"CambioMaximo{tag}{mtag}"] = percent(sub.iloc[0].maximo)
+    if "regional" in tables:
+        out.update(stability_macros(tables["regional"]))
     validate_macro_names(out)
     return out
+
+
+def stability_counts(regional: pd.DataFrame) -> dict[str, int]:
+    """Cortes de dNBR y RdNBR con Otsu (forestal y otras) que cumplen cada criterio.
+
+    Sirve para mostrar cuánto depende la etiqueta «estable» del criterio: el CV con
+    distintos límites y la dispersión relativa robusta IQR / |mediana|.
+    """
+    part = regional[
+        (regional["metodo"] == "otsu_multinivel")
+        & regional["indice"].isin(INDEX_NAMES)
+        & regional["estrato"].isin(["forestal", "otras"])
+    ]
+    cv = part["cv"].to_numpy(dtype=float)
+    iqr = part["iqr_rel"].to_numpy(dtype=float)
+    return {
+        "cortes": int(len(part)),
+        "cv_020": int((cv <= 0.20).sum()),
+        "cv_025": int((cv <= 0.25).sum()),
+        "cv_030": int((cv <= 0.30).sum()),
+        "iqr_020": int((iqr <= 0.20).sum()),
+    }
+
+
+def stability_macros(regional: pd.DataFrame) -> dict[str, str]:
+    """Macros con los conteos de ``stability_counts``."""
+    n = stability_counts(regional)
+    return {
+        "CortesOtsuPrincipal": str(n["cortes"]),
+        "EstablesCvVeinte": str(n["cv_020"]),
+        "EstablesCvVeinticinco": str(n["cv_025"]),
+        "EstablesCvTreinta": str(n["cv_030"]),
+        "EstablesIqrVeinte": str(n["iqr_020"]),
+        "InestablesCvVeinte": str(n["cortes"] - n["cv_020"]),
+    }
 
 
 def validate_macro_names(macros: Mapping[str, str]) -> None:
