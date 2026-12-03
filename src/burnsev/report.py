@@ -404,6 +404,32 @@ def table_stability(summary: pd.DataFrame) -> str:
     return tabular(head, rows, "lllrrrr")
 
 
+def table_cv_comparison(
+    regional: pd.DataFrame, published: Mapping[str, Sequence[float]]
+) -> str:
+    """CV entre incendios de cada corte: publicado (Parks et al., 2014) y propio.
+
+    Args:
+        regional: ``umbral_regional_por_corte`` (se usan las filas de Otsu).
+        published: índice -> CV publicado de los cortes 1, 2 y 3.
+    """
+    own = regional[regional["metodo"] == "otsu_multinivel"]
+    rows = []
+    for index, label in INDEX_NAMES.items():
+        rows.append(
+            [label, "Parks et al. (18 incendios)"]
+            + [num(v, 2) for v in published[index]]
+        )
+        for stratum in ("forestal", "otras"):
+            cells = [
+                num(_pick(own, indice=index, estrato=stratum, corte_k=k).cv, 2)
+                for k in (1, 2, 3)
+            ]
+            rows.append([label, f"Este trabajo, {stratum}", *cells])
+    head = ["Índice", "Fuente", "Corte 1", "Corte 2", "Corte 3"]
+    return tabular(head, rows, "llrrr")
+
+
 def build_macros(tables: Mapping[str, pd.DataFrame]) -> dict[str, str]:
     """Cifras citadas en la prosa, con nombres de macro solo con letras.
 

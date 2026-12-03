@@ -99,3 +99,25 @@ def test_stability_counts_by_criterion():
     macros = report.stability_macros(regional)
     assert macros["InestablesCvVeinte"] == "2"
     report.validate_macro_names(macros)
+
+
+def test_cv_comparison_places_published_and_own_values():
+    regional = pd.DataFrame(
+        [
+            {
+                "metodo": "otsu_multinivel",
+                "indice": i,
+                "estrato": e,
+                "corte_k": k,
+                "cv": 0.1 * k,
+            }
+            for i in ("dnbr", "rdnbr")
+            for e in ("forestal", "otras")
+            for k in (1, 2, 3)
+        ]
+    )
+    text = report.table_cv_comparison(
+        regional, {"dnbr": [1.32, 0.23, 0.17], "rdnbr": [1.69, 0.27, 0.11]}
+    )
+    assert text.count("Este trabajo") == 4 and text.count("Parks") == 2
+    assert "1,32 & 0,23 & 0,17" in text and "0,10 & 0,20 & 0,30" in text

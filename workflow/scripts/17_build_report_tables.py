@@ -42,6 +42,9 @@ fragments = {
     "tab_estratos.tex": report.table_strata(metrics),
     "tab_severidad.tex": report.table_severity(disagreement),
     "tab_estabilidad.tex": report.table_stability(stability),
+    "tab_cv_parks.tex": report.table_cv_comparison(
+        read(inp.regional), params.published_cv
+    ),
 }
 out_dir = Path(snakemake.output.directory)
 out_dir.mkdir(parents=True, exist_ok=True)

@@ -26,6 +26,7 @@ rule build_report_tables:
         dpi=config["estadistica"]["figuras_dpi"],
         cv_max=config["regional"]["cv_maximo"],
         international=config["clasificacion"]["internacional"],
+        published_cv=config["literatura_comparacion"]["parks2014_cv"],
     log:
         f"{LOGS}/build_report_tables.log",
     benchmark:

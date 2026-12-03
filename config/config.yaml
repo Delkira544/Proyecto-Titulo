@@ -275,4 +275,9 @@ estabilidad_umbrales:              # ADR-0030: estabilidad de los umbrales regio
   clave_semilla: estabilidad_datos # semilla de cada repetición: seed_for(semilla_aleatoria, clave, repeticion, incendio, estrato, indice)
   estratos_principales: [forestal, otras]   # el estrato urbano tiene datos insuficientes (ADR-0023) y se reporta aparte
 
+literatura_comparacion:            # valores publicados que el informe contrasta; no intervienen en ningún cálculo del análisis
+  parks2014_cv:                    # CV entre 18 incendios de los umbrales por incendio (cortes 1, 2 y 3). Parks, Dillon y Miller (2014), Remote Sens. 6, tabla 3, p. 1838
+    dnbr: [1.32, 0.23, 0.17]
+    rdnbr: [1.69, 0.27, 0.11]
+
 semilla_aleatoria: 20260101
