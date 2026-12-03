@@ -27,6 +27,7 @@ include: "rules/13_exactitud.smk"      # umbrales de decisión y exactitud (ADR-
 include: "rules/14_comparacion.smk"    # decisiones entre estrategias y McNemar (HU-04.3)
 include: "rules/15_severidad.smk"      # severidad entre estrategias: cortes y desacuerdo entre mapas (ADR-0029)
 include: "rules/16_estabilidad.smk"    # estabilidad de umbrales ante la semilla y los datos (ADR-0030)
+include: "rules/17_informe.smk"        # tablas LaTeX y cifras del informe (HU-05.2)
 
 
 rule all:
@@ -56,3 +57,4 @@ rule all:
         f"{RES}/tables/severidad_umbrales_diferencias.csv",  # cortes entre estrategias (ADR-0029)
         f"{RES}/tables/severidad_desacuerdo_mapas.csv",  # desacuerdo entre mapas (ADR-0029)
         f"{RES}/tables/estabilidad_resumen.csv",  # estabilidad ante semilla y datos (ADR-0030)
+        f"{RES}/tables/latex/cifras.tex",  # cifras del informe (HU-05.2)
