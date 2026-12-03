@@ -162,6 +162,7 @@ con las reglas `make_quicklooks` y `make_validation_quicklooks`.
 | 14 comparación | Decisiones de superioridad y equivalencia, McNemar informativo y análisis descriptivos | No | `comparacion_decisiones.csv`, `comparacion_mcnemar.csv`, `comparacion_descriptiva.csv` |
 | 15 severidad | Diferencia de cortes y desacuerdo entre los mapas de severidad de las estrategias (ADR-0029) | No | `severidad_umbrales_diferencias.csv`, `severidad_desacuerdo_mapas.csv`, `severidad_matrices_cruce.csv` |
 | 16 estabilidad | Cambio del umbral regional con 20 semillas y con el 90 % de los píxeles (ADR-0030) | No | `estabilidad_semilla.csv`, `estabilidad_datos.csv`, `estabilidad_resumen.csv` |
+| 17 informe | Tablas LaTeX, cifras en línea y la figura de exactitud del informe, generadas desde `results/tables/` (HU-05.2) | No | `results/tables/latex/cifras.tex`, `results/tables/latex/tablas/*.tex`, `exactitud_estrategias.png` |
 
 La muestra (`results/processed/validacion/muestra/muestra_validacion.csv`) es una
 salida **protegida** (solo lectura): no se vuelve a sortear salvo un error de
