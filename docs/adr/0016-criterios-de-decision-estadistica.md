@@ -486,7 +486,7 @@ corresponden a un intervalo de (1 − 2α): 90 % para α = 0,05. Exigir 0,025 es
   (actas de congreso; no consta revisión por pares)
 - Walker, E., & Nowacki, A. S. (2011). Understanding equivalence and
   noninferiority testing. *Journal of General Internal Medicine.*
-  https://doi.org/10.1007/s11606-010-1513-8 `[POR VERIFICAR volumen y páginas]`
+  26(2), 192–196. https://doi.org/10.1007/s11606-010-1513-8
 - Stehman, S. V. (2014). *International Journal of Remote Sensing*, 35(13),
   4923–4939. https://doi.org/10.1080/01431161.2014.930207 (estimadores del
   ADR-0013; no fija Δ).

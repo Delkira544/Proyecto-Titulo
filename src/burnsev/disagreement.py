@@ -4,9 +4,9 @@ Descripción sin referencia externa: no mide exactitud ni decide nada.
 
 - Matriz de cruce entre dos mapas de clases ordinales (1 sin quemar … 4 alta).
 - Desacuerdo total D = 1 - sum(p_ii), de cantidad Q = 1/2 sum|p_i+ - p_+i| y de
-  asignación A = sum min(p_i+ - p_ii, p_+i - p_ii), con D = Q + A. La
-  descomposición es de Pontius y Millones (2011) [POR VERIFICAR]; aquí se prueba
-  con ejemplos calculados a mano y con la identidad D = Q + A.
+  asignación A = sum min(p_i+ - p_ii, p_+i - p_ii), con D = Q + A. Son las
+  ecuaciones 2 a 7 de Pontius y Millones (2011); además se prueban con ejemplos
+  calculados a mano y con la identidad D = Q + A.
 - Medidas ordinales propias: proporción de píxeles discordantes que difieren en
   una sola clase y diferencia media de clase.
 """

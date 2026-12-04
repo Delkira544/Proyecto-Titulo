@@ -66,10 +66,11 @@ en el primero domina el acuerdo en lo no quemado. Se guardan las matrices de cru
 con conteos y la superficie por clase de cada mapa, en hectáreas.
 
 **Fuente.** La descomposición en cantidad y asignación es de Pontius y Millones
-(2011) [POR VERIFICAR]: no se pudo leer el artículo; las fórmulas se prueban con
-ejemplos calculados a mano y con la identidad D = Q + A. La clave BibTeX no
-existe aún (no se modifica `referencias.bib` sin pedirlo). Las medidas ordinales
-son criterio propio.
+(2011), ecuaciones 2 a 7 (`PontiusMillones2011`). Contrastada el 2026-12-03 con
+el manuscrito aceptado: las fórmulas del flujo coinciden, y los autores las
+proponen también para comparar mapas de cobertura completa. Además se prueban con
+ejemplos calculados a mano y con la identidad D = Q + A. Las medidas ordinales son
+criterio propio.
 
 ## Límites de lectura (declarados antes de ver resultados)
 
@@ -151,12 +152,13 @@ superficie por clase, en `results/tables/severidad_*.csv`.
 - Con esto el OE5 propuesto tiene sus tres componentes en el flujo.
 
 **Pendientes**
-- Verificar Pontius y Millones (2011) y crear su clave BibTeX (permiso del
-  usuario).
+- ~~Verificar Pontius y Millones (2011) y crear su clave BibTeX~~ Hecho el
+  2026-12-03.
 - Validación del profesor guía.
 
 ## Referencias
 
 - Pontius, R. G. y Millones, M. (2011). Death to Kappa: birth of quantity
   disagreement and allocation disagreement for accuracy assessment.
-  *International Journal of Remote Sensing*, 32(15), 4407–4429. [POR VERIFICAR]
+  *International Journal of Remote Sensing*, 32(15), 4407–4429.
+  https://doi.org/10.1080/01431161.2011.552923

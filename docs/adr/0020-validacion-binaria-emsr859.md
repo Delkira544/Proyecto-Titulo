@@ -79,7 +79,7 @@ Se adopta la opción 2, en dos niveles:
    criterios de decisión (ADR-0016).
 2. **Niveles de severidad (OE5, propuesto).** Las estrategias se comparan por
    la diferencia entre sus umbrales, el desacuerdo entre mapas en cantidad y
-   asignación \parencite{PontiusMillones2011} [POR VERIFICAR clave] y la
+   asignación \parencite{PontiusMillones2011} y la
    estabilidad de los umbrales regionales (validación cruzada dejando un
    incendio fuera). Se reportan como discrepancia, no como exactitud.
 
@@ -150,4 +150,4 @@ Reglas de la referencia:
   113(3), 554–562. [POR VERIFICAR]
 - Olofsson, P. et al. (2014). *Remote Sensing of Environment*, 148, 42–57.
 - Pontius, R. G. y Millones, M. (2011). *International Journal of Remote
-  Sensing*, 32(15), 4407–4429. [POR VERIFICAR]
+  Sensing*, 32(15), 4407–4429. https://doi.org/10.1080/01431161.2011.552923
