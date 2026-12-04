@@ -131,16 +131,18 @@ def table_cuts(differences: pd.DataFrame) -> str:
 
 def table_sample(allocation: pd.DataFrame) -> str:
     """Reparto de la muestra por AOI y uso de suelo, con totales."""
+    # registros como diccionarios: las columnas quedan accesibles para el tipado
+    records = allocation.sort_values(["aoi", "uso"]).to_dict("records")
     rows = [
         [
-            str(r.aoi),
-            r.uso.capitalize(),
-            f"{int(r.N):,}".replace(",", "\\,"),
-            str(int(r.n)),
-            f"{int(r.N_borde):,}".replace(",", "\\,"),
-            str(int(r.n_borde)),
+            str(r["aoi"]),
+            str(r["uso"]).capitalize(),
+            f"{int(r['N']):,}".replace(",", "\\,"),
+            str(int(r["n"])),
+            f"{int(r['N_borde']):,}".replace(",", "\\,"),
+            str(int(r["n_borde"])),
         ]
-        for r in allocation.sort_values(["aoi", "uso"]).itertuples()
+        for r in records
     ]
     total = allocation[["N", "n", "N_borde", "n_borde"]].sum()
     rows.append(
