@@ -280,4 +280,7 @@ literatura_comparacion:            # valores publicados que el informe contrasta
     dnbr: [1.32, 0.23, 0.17]
     rdnbr: [1.69, 0.27, 0.11]
 
+informe_final:                     # carpeta local del informe (no se versiona); la regla export_report_assets copia allí lo generado
+  carpeta: informe-final
+
 semilla_aleatoria: 20260101

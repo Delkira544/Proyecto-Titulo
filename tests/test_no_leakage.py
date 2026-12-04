@@ -33,6 +33,8 @@ VALIDATION_RULES = {
     "compare_severity_thresholds",
     "compare_severity_maps",
     "build_report_tables",
+    "build_final_report_assets",
+    "export_report_assets",
 }
 
 
