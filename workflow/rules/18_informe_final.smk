@@ -41,6 +41,37 @@ rule build_final_report_assets:
         "../scripts/18_build_final_report_assets.py"
 
 
+_MAPAS = config["informe_final"]["mapas_estudio"]
+
+
+rule plot_study_maps:
+    """Zona de estudio e incendios de calibración en el CRS del proyecto."""
+    input:
+        regions=config["rutas"]["regiones"],
+        communes=_MAPAS["comunas"],
+        provinces=_MAPAS["provincias"],
+        fires=[shapefile_de_temporada(t) for t in _MAPAS["temporadas"]],
+    output:
+        zone=f"{RES}/figures/final/zona_estudio.pdf",
+        fires=f"{RES}/figures/final/incendios_calibracion.pdf",
+        monthly=f"{RES}/figures/final/ocurrencia_mensual.pdf",
+    params:
+        monthly=_MAPAS["ocurrencia_mensual_pct"],
+        seasons=_MAPAS["temporadas"],
+        colors=_MAPAS["colores"],
+        crs=_MAPAS["crs"],
+        continental_box=_MAPAS["caja_continental"],
+        simplify_m=_MAPAS["simplificar_m"],
+        region_code=config["seleccion"]["region_codigo"],
+        region_column=config["validacion_emsr859"]["region_columna"],
+    log:
+        f"{LOGS}/plot_study_maps.log",
+    benchmark:
+        "benchmarks/plot_study_maps.tsv"
+    script:
+        "../scripts/18_plot_study_maps.py"
+
+
 rule export_report_assets:
     """Copia tablas, cifras y figuras generadas a la carpeta del informe final.
 
@@ -54,6 +85,9 @@ rule export_report_assets:
             f"{RES}/figures/final/mapa_evento_dnbr.pdf",
             f"{RES}/figures/final/mapa_evento_rdnbr.pdf",
             f"{RES}/figures/final/areas_por_clase.pdf",
+            f"{RES}/figures/final/zona_estudio.pdf",
+            f"{RES}/figures/final/incendios_calibracion.pdf",
+            f"{RES}/figures/final/ocurrencia_mensual.pdf",
             f"{RES}/figures/exactitud_estrategias.png",
             f"{RES}/figures/estabilidad_cv.png",
             f"{RES}/figures/umbrales_por_incendio.png",

@@ -76,3 +76,9 @@ def test_disagreement_by_use_requires_every_pair():
                 ]
             )
         )
+
+
+def test_commune_name_restores_accents_and_keeps_unknown_names():
+    assert rf.commune_name("Tom__") == "Tomé"
+    assert rf.commune_name("Alto Biob__o") == "Alto Biobío"
+    assert rf.commune_name("Yumbel") == "Yumbel"

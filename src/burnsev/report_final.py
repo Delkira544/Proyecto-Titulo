@@ -43,6 +43,23 @@ def escape(text: object) -> str:
     return "".join(_ESCAPES.get(ch, ch) for ch in str(text))
 
 
+# Grafías con tildes perdidas en la codificación de los perímetros CONAF. Solo se
+# corrigen al presentar las tablas; los datos de origen no se modifican.
+COMMUNE_SPELLING: Final = {
+    "Alto Biob__o": "Alto Biobío",
+    "Alto Biobio": "Alto Biobío",
+    "Los Angeles": "Los Ángeles",
+    "Mulchen": "Mulchén",
+    "Santa Barbara": "Santa Bárbara",
+    "Tom__": "Tomé",
+}
+
+
+def commune_name(raw: object) -> str:
+    """Nombre de comuna con la grafía unificada para las tablas del informe."""
+    return COMMUNE_SPELLING.get(str(raw), str(raw))
+
+
 def thousands(value: float) -> str:
     """Entero con separador de miles fino."""
     return f"{int(round(float(value))):,}".replace(",", "\\,")
@@ -83,7 +100,7 @@ def table_fires(summary: pd.DataFrame) -> str:
     rows = [
         [
             escape(r["fire_id"]),
-            escape(r["comuna"]),
+            escape(commune_name(r["comuna"])),
             str(r["fecha_inicio"]),
             str(r["fecha_pre"]),
             str(r["fecha_post"]),

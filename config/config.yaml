@@ -282,5 +282,15 @@ literatura_comparacion:            # valores publicados que el informe contrasta
 
 informe_final:                     # carpeta local del informe (no se versiona); la regla export_report_assets copia allí lo generado
   carpeta: informe-final
+  mapas_estudio:                   # presentación de los mapas de la zona de estudio (no afectan resultados)
+    temporadas: ["2020_2021", "2021_2022", "2022_2023", "2023_2024", "2024_2025"]
+    colores: ["#7b3fe4", "#2ca25f", "#fdb813", "#1f78ff", "#e7298a"]  # uno por temporada
+    crs: "EPSG:32719"              # ADR-0021
+    caja_continental: [-76.0, -56.0, -66.0, -17.0]  # lon/lat que deja fuera las islas oceánicas del recuadro
+    simplificar_m: 2000            # simplificación solo para el recuadro de Chile
+    # % de incendios por mes (julio a junio), 1985-2024: valores recuperados de los vértices del gráfico vectorial de CONAF
+    ocurrencia_mensual_pct: [0.07, 0.15, 0.53, 2.33, 7.55, 16.83, 25.61, 23.08, 17.11, 6.04, 0.61, 0.1]
+    comunas: resources/raw/limites_chile/comunas_final/comunas.shp
+    provincias: resources/raw/limites_chile/Provincias_Final/Provincias.shp
 
 semilla_aleatoria: 20260101

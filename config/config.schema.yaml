@@ -257,5 +257,5 @@ properties:
         type: object
         required: [dnbr, rdnbr]
         additionalProperties: {type: array, minItems: 3, maxItems: 3, items: {type: number, minimum: 0}}
-  informe_final: {type: object, required: [carpeta], properties: {carpeta: {type: string}}}
+  informe_final: {type: object, required: [carpeta, mapas_estudio], properties: {carpeta: {type: string}, mapas_estudio: {type: object, required: [temporadas, colores, crs, caja_continental, simplificar_m]}}}
   semilla_aleatoria: {type: integer}
