@@ -1,0 +1,296 @@
+# Fuente única de parámetros del análisis (ADR-0017). Sin rutas absolutas.
+# Los valores marcados PROVISORIO no están definidos aún (CLAUDE.md §4): no darlos por cerrados.
+
+proyecto:
+  nombre: transferibilidad-umbrales-severidad-biobio
+  prefijo_id: bio                  # fire_id = {prefijo_id}{año_inicio_temporada}-{correlativo}, ej. bio2022-007 (correlativo por temporada: estable al agregar temporadas)
+
+rutas:
+  raw_incendios: resources/raw/conaf/incendios   # una subcarpeta por temporada (ej. 2020_2021/)
+  raw: resources/raw                             # raíz de todos los datos crudos (para el manifiesto)
+  raw_conaf: resources/raw/conaf                 # raíz de datos CONAF
+  raw_emsr859: resources/raw/EMSR859             # producto Grading (GRA) de EMSR859, una subcarpeta por AOI (AOI01..AOI04)
+  regiones: resources/raw/limites_chile/Regiones/Regional.shp   # límites regionales (incluye Ñuble, posterior a 2018); recorta los AOI de validación
+  raw_incendios_puntos: resources/raw/conaf/incendios_points   # puntos de inicio; SOLO completan fechas faltantes de los perímetros
+  external_meta: resources/external_meta
+  interim: results/interim
+  processed: results/processed
+  results: results
+  logs: logs
+  esquema_columnas: config/schema_columns.yaml
+  catastro_sit: resources/raw/conaf/sit/sit_2024_biobio.shp   # catastro de uso de suelo CONAF; procedencia en fuentes_raw.conaf/sit
+
+# Temporadas con shapefile disponible (carpetas dentro de rutas.raw_incendios).
+# 2019_2020 contiene incendios de ene–jun 2020, que caen en la ventana de calibración.
+# 2025_2026 (evento de validación, enero 2026) no tiene perímetros CONAF disponibles.
+temporadas: ["2019_2020", "2020_2021", "2021_2022", "2022_2023", "2023_2024", "2024_2025"]   # entre comillas: YAML lee 2020_2021 como número
+
+# Procedencia de los datos crudos (manifiesto, CLAUDE.md §8.2). Clave = ruta relativa a rutas.raw
+# (gana el prefijo más largo). Lo que falte se marca [POR VERIFICAR] en el manifiesto.
+fuentes_raw:
+  conaf/incendios:
+    fuente: CONAF (perímetros de incendios forestales, vía IDE Minagri)
+    url: https://ide.minagri.gob.cl/descarga-de-capas-shp/desastres/
+    fecha_descarga: 2026/09/04          # conservada del manifiesto previo (commit f6897ba); el script anterior la ponía como [POR VERIFICAR]
+    version_producto: Datos actualizados en 2022   # dada por el usuario: corresponde a la fecha de modificación del archivo, no a una versión publicada por CONAF
+    licencia: No proporcionada          # el usuario indica que CONAF no la entregó
+  conaf/incendios_points:               # puntos de inicio de incendios; solo completan fechas faltantes
+    fuente: CONAF (puntos de inicio de incendios forestales, vía IDE Minagri)   # mismo sitio que los perímetros, según el usuario
+    url: https://ide.minagri.gob.cl/descarga-de-capas-shp/desastres/
+    fecha_descarga: 2026/09/10          # dada por el usuario
+    version_producto: Datos actualizados en 2022   # dada por el usuario: fecha de modificación del archivo
+    licencia: No proporcionada
+  conaf/sit:
+    fuente: CONAF (Sistema de Información Territorial)
+    url: https://sit.conaf.cl/
+    fecha_descarga: "2025"              # indicada por el usuario (2026-11-27). Reemplaza 2026/09/08, que coincide con la fecha local de los archivos
+    version_producto: Versión 2025      # indicada por el usuario; el archivo se llama sit_2024_biobio y su columna ORG_2024
+    licencia: No proporcionada          # el usuario indica que CONAF no la entregó
+  EMSR859:
+    fuente: Copernicus Emergency Management Service, Rapid Mapping (activación EMSR859, productos Grading)
+    url: https://mapping.emergency.copernicus.eu/activations/EMSR859/
+    version_producto: "GRA: AOI01 v3, AOI02 v2/v3, AOI03 v1, AOI04 v2 (versión por capa en el nombre de archivo)"
+    fecha_descarga: 2026/10/23          # fecha de los archivos en disco, a indicación del usuario (un registro previo anotaba zip de origen del 30/01/2026)
+    licencia: "Términos de CEMS On-Demand Mapping, modificados el 07/06/2023 (https://mapping.emergency.copernicus.eu/terms-and-conditions/). El usuario indicó además https://cds.climate.copernicus.eu/licences/ec-sentinel, licencia de datos Sentinel cuyo texto no menciona CEMS"
+  limites_chile:
+    fuente: Biblioteca del Congreso Nacional de Chile (BCN), mapas vectoriales de regiones, provincias y comunas
+    url: https://www.bcn.cl/siit/mapas_vectoriales/index_html
+    fecha_descarga: 2026/09/11          # fecha de creación de los archivos, a indicación del usuario (igual a la de los zip descargados)
+    version_producto: "2026/09/11 (fecha del archivo, a indicación del usuario; la página de BCN declara ediciones de 2014, 2017 y diciembre de 2018)"
+    licencia: "Condiciones de uso de la página: libre uso citando a la BCN como fuente; material referencial, no apto para precisión geodésica (consultado el 2026-11-27)"
+
+ingesta:
+  crs_trabajo: EPSG:32719          # CRS único del proyecto (ADR-0021): UTM 19S, nativo de los perímetros CONAF; distorsión de área <= 0,35 % en el Biobío
+  encoding_si_falta_cpg: utf-8     # PROVISORIO: confirmar con la metadata de CONAF
+
+seleccion:
+  periodos:                        # filtro por FECHA DEL INCENDIO, no por carpeta de temporada
+    calibracion: ["2020-01-01", "2025-12-31"]   # ADR-0012
+    validacion: ["2026-01-01", "2026-01-31"]    # PROVISORIO: ventana del evento de enero 2026
+  puntos_tolerancia_superficie_pct: 5   # PROVISORIO: diferencia máx. de superficie punto vs perímetro para aceptar el emparejamiento (en los 8 casos de 2019_2020 la diferencia es <= 2 %)
+  superficie_min_ha: 5             # PROVISORIO: justificar (tamaño de píxel S2, píxeles mixtos)
+  region_codigo: 8                 # CODREG de CONAF para el Biobío (la columna REGION de texto es inconsistente)
+  region_valores_aceptados: [biobio]   # respaldo cuando CODREG falta; se compara sin tildes ni prefijo "R."
+
+calidad:
+  # Nubosidad medida DENTRO del perímetro con la banda SCL, no con CLOUDY_PIXEL_PERCENTAGE (que es de toda la escena).
+  scl_clases_malas: [1, 3, 8, 9, 10]   # saturado, sombra de nube, nube media, nube alta, cirro. Se excluye la clase 7 (mezcla píxeles normales). Decisión de diseño; sin fuente académica
+  nubosidad_max_pct: 10            # % máximo de píxeles malos tolerado por perímetro (RF-01, fijado por el usuario)
+  cobertura_min_pct: 95            # PROVISORIO: % mínimo del perímetro con dato (SCL clase 0 queda enmascarada en GEE); propuesta sin respaldo
+  requiere_pre_y_post: true        # un incendio es usable solo si hay escena válida antes y después
+
+  minimo_estrato:                  # PROVISORIO: umbrales de suficiencia por estrato (RNF-03, supuesto S6); sin fuente académica verificada
+    pixeles: 3000                  # píxeles analizables agrupados. Origen: simulación propia (Otsu 3 clases sobre dNBR forestal): desv. est. del umbral ~0,007 con 3000 px
+    incendios: 5                   # incendios distintos que aportan al estrato. Valor propuesto por Claude, no por una fuente
+    pixeles_por_incendio: 1000     # un incendio cuenta como aportante si tiene al menos esta cantidad de píxeles del estrato
+sensor:
+  coleccion_gee: COPERNICUS/S2_SR_HARMONIZED   # ADR-0004
+  bandas_gee: [B2, B3, B4, B8, B8A, B11, B12, SCL] # B2 solo para miniaturas RGB. PROVISORIO: B8 vs B8A vs B12 para el NBR sin definir
+  resolucion_m: 20
+escenas:
+  # Pre: días ANTES de fecha_inicio. Post: desde fecha_termino (control CONAF) en adelante.
+  ventana_pre_dias: 30             # PROVISORIO: máximo a explorar
+  ventana_post_dias: 30            # PROVISORIO: máximo a explorar
+  # Exploración incremental: cada paso consulta solo los días nuevos (0-10, 10-20, 20-30)
+  # y se detiene en cuanto una rebanada trae una escena usable. Acota las consultas a GEE.
+  exploracion_pasos_dias: [10, 20, 30]
+  # Una "escena" es una fecha de adquisición: las teselas del mismo día se combinan en un mosaico SCL
+  # antes de medir, porque un perímetro puede quedar repartido entre dos teselas.
+gee:
+  simplificar_m: 20                # tolerancia (m, CRS de trabajo) para simplificar el perímetro enviado a GEE; = resolución del SCL
+  miniatura_px: 512                # lado máximo de las miniaturas de los incendios usables
+  tile_scale: 4                    # tileScale de reduceRegion (memoria de GEE; no afecta el resultado)
+  proyecto_env: EARTHENGINE_PROJECT   # variable de entorno con el proyecto de GEE (nunca en el repo)
+indices:
+  severidad: [dnbr, rdnbr, bai, mirbi]
+  apoyo: [ndvi, ndbi]
+indices_export:
+  # Exportación de índices desde GEE (HU de exportación). Escala de reflectancia: [0, 1].
+  bandas:                          # PROVISORIO salvo nir (elegida por el usuario: B8A con B12, ambas de 20 m)
+    rojo: B4
+    nir: B8A
+    swir1: B11
+    swir2: B12
+  escala_reflectancia: 0.0001      # DN / 10000 (catálogo GEE de S2_SR_HARMONIZED)
+  # S2_SR_HARMONIZED ya resta el desplazamiento de 1000 DN de las escenas con baseline >= 04.00
+  # (ADR-0004). NO se aplica de nuevo aquí; solo se registra el baseline de cada escena.
+  convencion_nbr: "[-1, 1]"        # NBR sin multiplicar por 1000; dNBR y RdNBR quedan en esa escala (Key & Benson, 2006; Miller & Thode, 2007)
+  rdnbr_eps_nbr_pre: 0.001         # PROVISORIO: |NBR_pre| menor que esto da RdNBR sin dato (evita dividir por ~0)
+  bai:                             # BAI = 1 / ((rojo_ref - rojo)^2 + (nir_ref - nir)^2). Fuente: Chuvieco et al. (2002), Int. J. Remote Sens. 23(23), 5103-5110, doi:10.1080/01431160210153129
+    rojo_ref: 0.1
+    nir_ref: 0.06
+  mirbi:                           # MIRBI = a*SWIR2 - b*SWIR1 + c. Fuente: Trigg y Flasse (2001), Int. J. Remote Sens. 22(13), 2641-2647
+    a: 10.0
+    b: 9.8
+    c: 2.0
+  bai_mirbi_escena: post           # PROVISORIO: BAI y MIRBI se calculan sobre la escena post (solo 'post' implementado)
+  buffer_m: 100                    # PROVISORIO: margen alrededor del perímetro, para incluir área no quemada de contexto
+  crs_export: EPSG:32719           # igual a ingesta.crs_trabajo (ADR-0021)
+  nodata: -9999.0
+  exclusion_borde_px: 1            # buffer de exclusión en bordes de clase = ancho de 1 píxel (decisión metodológica vinculante, CLAUDE.md §3); mitiga píxeles mixtos
+  descarga_max_mb: 24              # tamaño máx. por petición getDownloadURL (límite de GEE: 32 MB); sobre esto se trocea en teselas
+  producto: s2l2a                  # prefijo de nombre de archivo
+  estratos:                        # ID_USO del catastro SIT -> estrato (ADR-0011). Tabla por validar con el usuario
+    columna_sit: ID_USO
+    columna_id_poligono: ID            # identificador del polígono en el SIT (para registrar reparaciones)
+    codigos: {forestal: 1, urbano: 2, otras: 3}    # valor entero en el ráster; 0 = sin catastro
+    codigos_id_uso: {"01": 1, "02": 2, "03": 3, "04": 4, "05": 5, "06": 6, "07": 7, "08": 8}   # banda id_uso del ráster de etiquetas (0 = sin catastro)
+    por_id_uso:
+      "01": urbano                 # Áreas urbanas e industriales
+      "02": otras                  # Terrenos agrícolas
+      "03": otras                  # Praderas y matorrales
+      "04": forestal               # Bosques (plantación y nativo)
+      "05": otras                  # Humedales
+      "06": otras                  # Áreas desprovistas de vegetación
+      "07": otras                  # Nieves eternas y glaciares
+      "08": otras                  # Cuerpos de agua
+estadistica:
+  # Etapa 05: descripción de los valores de píxel por índice y estrato (insumo del análisis de multimodalidad)
+  indices: [dnbr, rdnbr, bai, mirbi]   # bandas de severidad exportadas (indices_export); NDVI/NDBI de apoyo aún no se exportan
+  estratos_orden: [forestal, otras, urbano]   # orden de columnas en tablas y figuras
+  bins: 100                        # PROVISORIO: nº de clases del histograma (decisión de visualización, sin fuente académica)
+  rango_percentil: [0.5, 99.5]     # PROVISORIO: recorta SOLO los bins/figuras (colas largas de RdNBR y BAI); los estadísticos usan todos los píxeles
+  figuras_dpi: 200
+multimodalidad:
+  # Etapa 06: Silverman (principal, ADR-0009) + dip (complementaria) + BIC; decide método por combinación (ADR-0010).
+  # Todos los valores son PROVISORIOS y deben quedar fijos ANTES de ver resultados (ADR-0010).
+  zona: dentro                       # ADR-0010: percentiles y pruebas sobre la distribución dentro del perímetro
+  recorte_percentil: [0.5, 99.5]     # PROVISORIO: recorta colas largas (RdNBR, BAI) antes de las pruebas; sin fuente académica
+  alfa: 0.05                         # convención; coherente con ADR-0016. Hall y York (2001) lo usan como caso de referencia. Sin fuente específica
+  n_muestra: 20000                   # PROVISORIO: n por submuestra (el dip y el BIC rechazan casi siempre con n ~ 10^6); sin fuente, se valida con sensibilidad
+  replicas: 20                       # PROVISORIO: submuestras por combinación del pool; sin fuente
+  replicas_incendio: 5               # PROVISORIO: submuestras por combinación incendio-índice-estrato; sin fuente
+  bootstrap_silverman: 200           # PROVISORIO: remuestras por prueba de Silverman (resolución del p = 1/200); sin fuente
+  k_max: 5                           # PROVISORIO: máximo de componentes de la mezcla gaussiana; sin fuente
+  n_init: 5                          # PROVISORIO: inicializaciones por ajuste de la mezcla (Fraley y Raftery, 2002, usan BIC; n_init sin fuente)
+  covarianza: full                   # mezcla 1D: varianza propia por componente
+  proporcion_minima_multimodal: 0.5  # PROVISORIO: ADR-0010, activa la contingencia si la proporción de multimodales es menor; sin fuente (convención «mayoría»)
+  figura_puntos_kde: 512             # puntos de la rejilla de la figura de verificación (solo visualización)
+  percentiles_contingencia: [33.3, 66.7]  # PROVISORIO: sin fuente académica (no se halló ninguna que defina severidad por percentiles). El nº de clases depende de ADR-0014 (pendiente)
+umbrales:
+  # Etapa 07: Otsu multinivel y mínimos KDE en paralelo (ADR-0006) sobre las combinaciones
+  # incendio-índice-estrato multimodales de la etapa 06. El pretratamiento (zona y
+  # recorte_percentil) se toma de `multimodalidad` y el mínimo de píxeles de
+  # calidad.minimo_estrato, para que no puedan divergir de la etapa que decidió el método.
+  metodos: [otsu_multinivel, kde_minimo]
+  estrategias: [internacional, regional, ad_hoc]
+  n_clases: 4            # sin quemar + baja/moderada/alta (Key & Benson, 2006); decisión del usuario 2026-11-16, ADR-0022
+  otsu_nbins: 256        # PROVISORIO: bins del histograma de threshold_multiotsu (valor por defecto de scikit-image); resolución del corte = rango/256, sensibilidad pendiente
+  kde:
+    puntos_rejilla: 512  # PROVISORIO: rejilla de evaluación de la densidad; coherente con figura_puntos_kde
+    factor_h: [0.25, 4.0]  # PROVISORIO: rango multiplicativo sobre el h de Silverman (1986), simétrico en escala log
+    n_factores: 33       # PROVISORIO: pasos geométricos en el rango (paso ≈ 2^(1/4)); sin fuente
+    n_muestra: 20000     # PROVISORIO: submuestra para gaussian_kde (costo O(n·rejilla)); mismo n que multimodalidad.n_muestra
+regional:
+  # Etapa 09 (HU-02.2): umbral regional = mediana entre incendios del umbral de cada combinación; estabilidad por CV.
+  cv_maximo: 0.20          # PROVISORIO: criterio de estabilidad CV <= 0,20 fijado en el requisito de HU-02.2; sin fuente académica verificada
+  minimo_incendios: 3      # PROVISORIO: mínimo de incendios con umbral para calcular IQR, CV y LOO (con menos queda «insuficiente»); sin fuente
+clasificacion:
+  # Etapa 10 (HU-03.2): mapas de severidad del evento por AOI, índice y estrategia. Misma grilla que los
+  # índices y misma codificación uint8 en todas las bandas. Cortes y clases: ADR-0024.
+  clases: {sin_dato: 0, sin_quemar: 1, baja: 2, moderada: 3, alta: 4}   # n_clases = 4 (ADR-0022); 0 = sin dato
+  internacional:
+    # Solo dNBR y RdNBR tienen cortes publicados; BAI y MIRBI no (sin mapa internacional). Decisión del usuario 2026-11-17.
+    # dNBR: Key y Benson (2006), clases fusionadas «moderada-baja» y «moderada-alta» (omite el corte 0,44).
+    # Verificado: Key y Benson (2006), tabla LA-2, p. LA-38 (dNBR x1000; rangos descritos como flexibles).
+    dnbr: [0.10, 0.27, 0.66]         # escala NBR en [-1, 1]
+    # RdNBR: Miller y Thode (2007), tabla 4, p. 73 (Sierra Nevada, NBR×1000). Límites inferiores de baja, moderada y alta.
+    rdnbr_x1000: [69, 316, 641]      # se convierten a la escala del proyecto dividiendo por 1000 (numerador ×1000, raíz con NBR sin escalar)
+  # Ad hoc: sin parámetros propios; usa umbrales.* y multimodalidad.zona/recorte_percentil (misma semilla que la etapa 07),
+  # por AOI, estrato e índice sobre el propio evento y sin filtro de multimodalidad.
+contraste_no_quemado:
+  # Etapa 11 (ADR-0025): contraste independiente del corte 1; solo se reporta, no fija umbrales. Solo calibración.
+  zona: fuera                  # buffer de indices_export.buffer_m alrededor del perímetro; puede contener área quemada
+  n_desviaciones: 2            # media + 2 desv. ≈ intervalo del 95 % de la clase sin quemar (Key y Benson, 2006)
+  muestra_recomendada: 5000    # píxeles no quemados recomendados por Key y Benson (2006); solo se reporta cuántos quedan bajo esto
+validacion_emsr859:
+  # Evento de validación de enero 2026 con EMSR859 como referencia binaria quemado / no quemado (ADR-0020).
+  temporada: "2025_2026"
+  fecha_inicio: "2026-01-16"       # inicio del evento según Copernicus EMS (noticia oficial de la activación, 21/01/2026); ancla de la escena pre
+  aois:                            # AOI02 (Chiguaihue) se excluye: 0 % dentro del Biobío. AOI03 se recorta a la parte en el Biobío (decisión del usuario)
+    - {aoi: "01", fire_id: emsr2026-001, fecha_termino: "2026-01-21"}   # fecha_termino = imagen post de la GRA (source.dbf): PlanetScope 20–21/01; ancla de la escena post
+    - {aoi: "03", fire_id: emsr2026-003, fecha_termino: "2026-01-24"}   # Pléiades 24/01
+    - {aoi: "04", fire_id: emsr2026-004, fecha_termino: "2026-01-25"}   # SPOT-6/7 25/01
+  region_columna: codregion        # columna del código regional en rutas.regiones
+  capa_quemado: observedEventA     # área quemada (única capa útil como referencia)
+  capas_excluidas: [notAnalysedA]  # zonas que EMS no analizó
+  huella_sin_dato: "Not Analysed - No data"   # obj_type de imageFootprintA que también se excluye
+  umm_m2: 225                      # unidad mínima de mapeo declarada en los metadatos XML de EMSR859 (escala 1:15 000)
+  inspeccion:                      # spike HU-04.1 (supuesto S2)
+    capas: [naturalLandUseA, observedEventA, builtUpP, notAnalysedA, imageFootprintA, areaOfInterestA, previousObservedEventA]
+    capa_grado: naturalLandUseA    # «Grading – Areas – Affected land use-cover»
+    atributo_grado: damage_gra
+    sin_grado: [Affected, Not Applicable, Not Affected]   # valores que no distinguen niveles de daño
+    max_valores_listados: 15       # solo legibilidad del informe
+    agrupar_por: [damage_gra, info]
+
+criterios_decision:                # ADR-0016; fijados antes de evaluar contra EMSR859. Ninguna regla los usa todavía.
+  margen_equivalencia: 0.05        # Δ en exactitud global. Criterio propio justificado en ADR-0016 (aprobado por el usuario el 2026-11-30; falta el profesor guía). Foody (2009) pide fijarlo antes; no respalda el número
+  alfa: 0.05                       # nivel bilateral equivalente (ADR-0016); la familia usa 0,025 unilateral
+  nivel_ic: 0.95                   # intervalo de la diferencia (ADR-0016); conservador para equivalencia
+  correccion: holm                 # comparaciones múltiples (ADR-0016); familia de pruebas aún sin definir
+
+muestreo_validacion:               # ADR-0028 (aprobado por el usuario el 2026-11-30; falta el profesor guía). Lo usa la etapa 12
+  indices: [dnbr, rdnbr]           # índices de las comparaciones principales
+  metodo_regional: otsu_multinivel # ADR-0027
+  metodo_ad_hoc: otsu_multinivel   # mismo algoritmo que la regional
+  comparaciones: [[regional, internacional], [regional, ad_hoc]]   # por índice: 4 en total (familia de Holm)
+  minimo_por_clase: 50             # por clase de cada mapa y AOI; analogía con Olofsson et al. (2014)
+  desviaciones_minimo: 3           # margen sobre los puntos esperados; criterio propio
+  minimo_por_estrato: 50           # estratos interiores AOI x uso; criterio propio
+  potencia: 0.80                   # ejemplo en Walker y Nowacki (2011); sin fuente para mapas
+  diferencia_supuesta: 0.02        # d* de planificación; criterio propio
+  potencia_simulada_minima: 0.79   # tolerancia por simulación y redondeo (criterio G5)
+  anchos_sensibilidad_px: [0, 2]   # el ancho principal es indices_export.exclusion_borde_px (1)
+  clave_semilla: muestreo_validacion   # semilla derivada con seed_for(semilla_aleatoria, clave, aoi, uso, interior|borde)
+  submuestreo_etiqueta: 10         # subpíxeles por lado para estimar la fracción quemada de cada píxel (2 m con píxel de 20 m)
+  fraccion_minima_quemado: 0.5     # píxel quemado si supera esta fracción (ADR-0014, regla > 50 %)
+  repeticiones_potencia: 100000    # réplicas de la simulación de potencia (error de Monte Carlo ~0,13 puntos)
+
+comparacion_estrategias:           # ADR-0016 (enmienda del 2026-11-30; falta el profesor guía). Lo usa la etapa 13
+  prueba_decisoria: diferencia_ponderada   # media estratificada de acierto_A - acierto_B (Stehman, 2014); aplicación propia
+  alfa_unilateral_familia: 0.025   # Holm sobre 4 valores p unilaterales; paso más exigente 0,025/4
+  mcnemar:
+    uso: informativo               # nunca decide: Foody (2004, 2009) supone muestreo aleatorio simple
+    ponderado: false               # conteos b y c de los puntos interiores
+    correccion_continuidad: false  # z = (b - c) / raíz(b + c), Foody (2004, ec. 5)
+  pares_descriptivos: [[internacional, ad_hoc]]   # fuera de la familia, sin decisión
+  calibracion:                     # umbral «en el límite»: peor reparto de la diferencia entre estratos, solo con mapas (criterio propio)
+    replicas_cribado: 100000       # réplicas por reparto extremo para encontrar los peores
+    replicas_refinamiento: 2000000 # réplicas de los peores (error de Monte Carlo ~0,006 puntos al nivel 0,00625)
+    repartos_a_refinar: 5          # peores repartos de cada nivel que se repiten
+
+comparacion_severidad:             # ADR-0029: desacuerdo entre mapas de severidad y diferencias de umbrales. Descriptivo, sin referencia externa ni decisión
+  pares: [[regional, internacional], [regional, ad_hoc], [internacional, ad_hoc]]   # los tres pares de estrategias
+  indices_principales: [dnbr, rdnbr]   # BAI y MIRBI solo regional frente a ad hoc (ADR-0026 sigue propuesto): grupo descriptivo
+  metodo_principal: otsu_multinivel    # ADR-0027
+  metodo_sensibilidad: kde_minimo      # ADR-0027
+  estratos: [forestal, otras]          # lo urbano no tiene mapa regional (ADR-0024); se excluye de todos los mapas
+
+estabilidad_umbrales:              # ADR-0030: estabilidad de los umbrales regionales ante la semilla y los datos (evidencia del ADR-0027 dentro del flujo)
+  repeticiones_semilla: 20         # semillas consecutivas desde semilla_aleatoria; solo cambia el KDE (Otsu no usa azar). Valor del análisis exploratorio del ADR-0027
+  repeticiones_datos: 10           # repeticiones con una fracción de los píxeles; valor del análisis exploratorio del ADR-0027
+  fraccion_datos: 0.9              # fracción de píxeles que se conserva en cada repetición (antes del recorte por percentiles); criterio propio del ADR-0027
+  cambio_maximo: 0.10              # un corte se marca «sensible» si (máx - mín) / |mediana| de su umbral regional supera este valor; criterio fijado en el ADR-0027, sin fuente académica
+  clave_semilla: estabilidad_datos # semilla de cada repetición: seed_for(semilla_aleatoria, clave, repeticion, incendio, estrato, indice)
+  estratos_principales: [forestal, otras]   # el estrato urbano tiene datos insuficientes (ADR-0023) y se reporta aparte
+
+literatura_comparacion:            # valores publicados que el informe contrasta; no intervienen en ningún cálculo del análisis
+  parks2014_cv:                    # CV entre 18 incendios de los umbrales por incendio (cortes 1, 2 y 3). Parks, Dillon y Miller (2014), Remote Sens. 6, tabla 3, p. 1838
+    dnbr: [1.32, 0.23, 0.17]
+    rdnbr: [1.69, 0.27, 0.11]
+
+informe_final:                     # carpeta local del informe (no se versiona); la regla export_report_assets copia allí lo generado
+  carpeta: informe-final
+  mapas_estudio:                   # presentación de los mapas de la zona de estudio (no afectan resultados)
+    temporadas: ["2020_2021", "2021_2022", "2022_2023", "2023_2024", "2024_2025"]
+    colores: ["#7b3fe4", "#2ca25f", "#fdb813", "#1f78ff", "#e7298a"]  # uno por temporada
+    crs: "EPSG:32719"              # ADR-0021
+    caja_continental: [-76.0, -56.0, -66.0, -17.0]  # lon/lat que deja fuera las islas oceánicas del recuadro
+    simplificar_m: 2000            # simplificación solo para el recuadro de Chile
+    # % de incendios por mes (julio a junio), 1985-2024: valores recuperados de los vértices del gráfico vectorial de CONAF
+    ocurrencia_mensual_pct: [0.07, 0.15, 0.53, 2.33, 7.55, 16.83, 25.61, 23.08, 17.11, 6.04, 0.61, 0.1]
+    comunas: resources/raw/limites_chile/comunas_final/comunas.shp
+    provincias: resources/raw/limites_chile/Provincias_Final/Provincias.shp
+
+semilla_aleatoria: 20260101

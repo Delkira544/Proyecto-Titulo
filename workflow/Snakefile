@@ -1,0 +1,61 @@
+# ============================================================
+# workflow/Snakefile — punto de entrada del flujo (ADR-0018)
+# Ejecutar SIEMPRE desde la raíz del repo, con uv (o con el .venv activo):
+#     uv run snakemake -n          # simulacro (dry-run): no ejecuta nada
+#     uv run snakemake -c 4        # ejecuta con 4 núcleos
+# Cada etapa nueva = un archivo workflow/rules/NN_etapa.smk + un include aquí.
+# ============================================================
+from snakemake.utils import validate
+
+configfile: "config/config.yaml"
+validate(config, "../config/config.schema.yaml")
+
+include: "rules/common.smk"
+include: "rules/01_ingesta.smk"        # inventario + manifiesto sha256 de los datos crudos
+include: "rules/02_catalogo.smk"       # catálogo dentro/fuera + motivo
+include: "rules/03_escenas.smk"        # GEE: escenas S2 pre/post y nubosidad por fire_id
+include: "rules/04_indices.smk"        # GEE: dNBR, RdNBR, BAI, MIRBI por incendio + estrato CONAF
+include: "rules/05_estadistica.smk"    # valores de píxel, estadísticos e histogramas por índice y estrato
+include: "rules/06_multimodalidad.smk"  # Silverman, dip y BIC por índice y estrato; decisión Otsu/KDE vs percentiles
+include: "rules/07_umbrales.smk"       # Otsu multinivel y mínimos KDE por combinación multimodal
+include: "rules/08_validacion.smk"     # evento de validación: zona EMSR859 ∩ Biobío, nubosidad e índices (ADR-0020)
+include: "rules/09_regional.smk"       # umbral regional (mediana, IQR, CV) y estabilidad leave-one-out
+include: "rules/10_clasificacion.smk"  # mapas de severidad del evento: internacional, regional y ad hoc
+include: "rules/11_contraste.smk"      # contraste del corte 1 con la zona no quemada (calibración)
+include: "rules/12_muestreo.smk"       # muestra de validación: dominios, tamaño y sorteo (ADR-0028)
+include: "rules/13_exactitud.smk"      # umbrales de decisión y exactitud (ADR-0016)
+include: "rules/14_comparacion.smk"    # decisiones entre estrategias y McNemar (HU-04.3)
+include: "rules/15_severidad.smk"      # severidad entre estrategias: cortes y desacuerdo entre mapas (ADR-0029)
+include: "rules/16_estabilidad.smk"    # estabilidad de umbrales ante la semilla y los datos (ADR-0030)
+include: "rules/17_informe.smk"        # tablas LaTeX y cifras del informe (HU-05.2)
+include: "rules/18_informe_final.smk"  # tablas, mapas y figuras del informe final (HU-05.2)
+
+
+rule all:
+    """Objetivo final: crece a medida que se agregan etapas."""
+    input:
+        f"{RES}/catalogo/catalogo_incendios.csv",
+        f"{RES}/catalogo/fires.tsv",
+        f"{RES}/catalogo/inventario_shapefiles.csv",
+        f"{EXT_META}/manifest.tsv",
+        f"{EXT_META}/fires_usability.csv",
+        f"{EXT_META}/fires_usability_summary.csv",
+        productos_indices,
+        f"{RES}/tables/suficiencia_estratos.csv",
+        productos_estadistica,
+        productos_multimodalidad,
+        productos_umbrales,
+        productos_regional,
+        f"{RES}/emsr859_spike_hu041.md",
+        f"{INT}/validacion/perimetros_validacion.gpkg",
+        productos_validacion,   # índices del evento de validación por AOI (ADR-0020)
+        productos_severidad,    # mapas de severidad por AOI, índice y estrategia (HU-03.2)
+        productos_contraste,    # contraste del corte 1 con la zona no quemada (ADR-0025)
+        f"{PROC}/validacion/muestra/muestra_validacion.csv",  # muestra (ADR-0028)
+        f"{RES}/tables/umbrales_decision.csv",  # umbrales calibrados (ADR-0016)
+        f"{RES}/tables/exactitud_metricas.csv",  # matrices y exactitudes (HU-04.2)
+        f"{RES}/tables/comparacion_decisiones.csv",  # decisiones y McNemar (HU-04.3)
+        f"{RES}/tables/severidad_umbrales_diferencias.csv",  # cortes entre estrategias (ADR-0029)
+        f"{RES}/tables/severidad_desacuerdo_mapas.csv",  # desacuerdo entre mapas (ADR-0029)
+        f"{RES}/tables/estabilidad_resumen.csv",  # estabilidad ante semilla y datos (ADR-0030)
+        f"{RES}/tables/latex/cifras.tex",  # cifras del informe (HU-05.2)

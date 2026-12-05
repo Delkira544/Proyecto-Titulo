@@ -220,4 +220,19 @@ __marimo__/
 # Documentos de papers
 documentos/
 
-data/
+resources/raw/
+
+
+# Archivos de salida
+results/
+
+# Snakemake
+.snakemake/
+logs/
+benchmarks/
+
+documento
+
+docs/verificaciones
+
+informe-final/
